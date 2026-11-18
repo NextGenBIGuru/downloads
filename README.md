@@ -7,5 +7,6 @@ Open a video's folder to browse its files, or take everything in one zip.
 | Video | What's inside | Zip |
 | --- | --- | --- |
 | [Power BI MCP Server with Claude](Power%20BI%20MCP%20Server%20with%20Claude/)<br>Build a full semantic model by chatting with Claude: tables, Date table, relationships and earned-value DAX | Power BI project (PBIP), 5 CSV files, prompt pack | [Download zip](https://github.com/NextGenBIGuru/downloads/raw/main/zips/Power%20BI%20MCP%20Server%20with%20Claude.zip) |
+| [Build a Power BI Report with Claude](Build%20a%20Power%20BI%20Report%20with%20Claude/)<br>Claude Code and Microsoft's Power BI plugin build a two-page report on that model: KPI cards, an S-curve, a scatter, a health table and a project page | Power BI project (PBIP) with the report, 5 CSV files, prompt pack | [Download zip](https://github.com/NextGenBIGuru/downloads/raw/main/zips/Build%20a%20Power%20BI%20Report%20with%20Claude.zip) |
 
 Free to use for learning and in your own work. Please don't re-upload or sell these files.
