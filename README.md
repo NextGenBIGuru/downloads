@@ -1,6 +1,6 @@
 # NextGen BI Guru downloads
 
-Files from the videos on [youtube.com/@NextGenBIGuru](https://www.youtube.com/@NextGenBIGuru): the Power BI projects, the sample data and the exact AI prompts. All data is made up for teaching.
+Files from the videos on [youtube.com/@NextGenBIGuru](https://www.youtube.com/@NextGenBIGuru): the Power BI projects and dashboards, the sample data and the exact AI prompts. All data is made up for teaching.
 
 Open a video's folder to browse its files, or take everything in one zip.
 
@@ -8,5 +8,6 @@ Open a video's folder to browse its files, or take everything in one zip.
 | --- | --- | --- |
 | [Power BI MCP Server with Claude](Power%20BI%20MCP%20Server%20with%20Claude/)<br>Build a full semantic model by chatting with Claude: tables, Date table, relationships and earned-value DAX | Power BI project (PBIP), 5 CSV files, prompt pack | [Download zip](https://github.com/NextGenBIGuru/downloads/raw/main/zips/Power%20BI%20MCP%20Server%20with%20Claude.zip) |
 | [Build a Power BI Report with Claude](Build%20a%20Power%20BI%20Report%20with%20Claude/)<br>Claude Code and Microsoft's Power BI plugin build a two-page report on that model: KPI cards, an S-curve, a scatter, a health table and a project page | Power BI project (PBIP) with the report, 5 CSV files, prompt pack | [Download zip](https://github.com/NextGenBIGuru/downloads/raw/main/zips/Build%20a%20Power%20BI%20Report%20with%20Claude.zip) |
+| [HTML Dashboard with Claude](HTML%20Dashboard%20with%20Claude/)<br>Claude builds a full earned-value dashboard as one HTML file: slicers, cross-filtering, a PowerPoint deck for Teams and a Load new data button for next month. No Power BI needed | HTML dashboard, PowerPoint deck, 5 CSV files plus a November update, prompt pack | [Download zip](https://github.com/NextGenBIGuru/downloads/raw/main/zips/HTML%20Dashboard%20with%20Claude.zip) |
 
 Free to use for learning and in your own work. Please don't re-upload or sell these files.

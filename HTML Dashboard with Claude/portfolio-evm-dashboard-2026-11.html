@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Earned Value Dashboard</title>
+<style>
+  :root{
+    --bg:#1b1c1e; --panel:#26282b; --panel2:#2e3034; --line:#3a3d42; --grid:#34373b;
+    --ink:#f2f2f0; --ink2:#b9bcc1; --ink3:#8a8e94;
+    --yellow:#f5c518; --grey:#8f959c; --white:#f4f4f2; --barGrey:#6d7279;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.4}
+  .wrap{max-width:1360px;margin:0 auto;padding:22px 24px 28px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+    border-bottom:2px solid var(--yellow);padding-bottom:12px;margin-bottom:18px}
+  h1{font-size:22px;margin:0;font-weight:650;letter-spacing:.2px}
+  header .sub{color:var(--ink2);font-size:13px;margin-top:3px}
+  header .date{color:var(--ink2);font-size:13px;text-align:right}
+  header .date b{color:var(--ink);font-weight:600}
+  .hright{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+  .hbtn{display:flex;gap:10px}
+  h2{font-size:14px;margin:0 0 2px;font-weight:650}
+  .hint{color:var(--ink3);font-size:12px;margin:0 0 10px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+  .slicers{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:14px}
+  .slicers select{min-width:150px;max-width:230px;border-color:var(--line)}
+  .slicers select:focus,.slicers select.on{border-color:var(--yellow)}
+  .sl.grow{flex:1;text-align:right;color:var(--ink2);font-size:13px;padding-bottom:8px;min-width:150px}
+  .sl.grow b{color:var(--ink)}
+  button{background:transparent;color:var(--ink);border:1px solid var(--yellow);border-radius:6px;padding:7px 14px;font-size:13.5px;font-family:inherit;cursor:pointer}
+  button:hover{background:var(--panel2)}
+  button:disabled{border-color:var(--line);color:var(--ink3);cursor:default;background:transparent}
+  button.primary{background:var(--yellow);color:#1b1c1e;font-weight:650}
+  button.primary:hover{background:#ffd633}
+  .msg{position:relative;border-radius:8px;padding:12px 40px 12px 16px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);font-size:13.5px}
+  .msg.err{border-color:var(--yellow);border-style:dashed}
+  .msg.warn,.msg.ok{border-color:var(--yellow)}
+  .msg ul{margin:6px 0 0;padding-left:18px;color:var(--ink2)}
+  .msg li{margin:2px 0}
+  .msg .x{position:absolute;right:8px;top:6px;border:none;padding:2px 8px;font-size:18px;color:var(--ink2)}
+  .empty{color:var(--ink2);padding:28px 0;text-align:center;margin:0}
+  tr.none td{text-align:center !important;color:var(--ink2);padding:28px 0}
+  tbody tr.none{cursor:default}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:8px;padding:14px 16px}
+  .kpi .lab{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.7px}
+  .kpi .val{font-size:34px;font-weight:650;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:4px}
+  .kpi .note{color:var(--ink2);font-size:12.5px}
+  .kpi .flag{display:inline-block;margin-top:8px;font-size:12px;font-weight:600}
+  .row{display:grid;grid-template-columns:minmax(320px,5fr) 9fr;gap:14px;margin-bottom:14px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  svg text{font-family:inherit}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{color:var(--ink3);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:600;
+    text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,th:nth-child(2),td:first-child,td:nth-child(2){text-align:left}
+  td{padding:8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap;vertical-align:middle}
+  td.proj{white-space:normal}
+  td.proj b{font-weight:600}
+  td.proj span{display:block;color:var(--ink3);font-size:12px}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--panel2)}
+  tbody tr.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--yellow)}
+  tbody tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+  .pill.risk{background:var(--yellow);color:#1b1c1e}
+  .pill.watch{border:1.5px solid var(--yellow);color:var(--ink)}
+  .pill.ok{border:1.5px solid var(--barGrey);color:var(--ink2)}
+  .rule{color:var(--ink2);font-size:12.5px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);line-height:2}
+  .rule b{color:var(--ink)}
+  .late{color:var(--ink);font-weight:600}
+  .late::before{content:"\25B2  ";color:var(--yellow);font-size:10px}
+  .bad{font-weight:650}
+  .schead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  select{background:var(--panel2);color:var(--ink);border:1px solid var(--yellow);border-radius:6px;
+    padding:7px 10px;font-size:14px;font-family:inherit;min-width:260px}
+  label{color:var(--ink2);font-size:12px;display:block;margin-bottom:4px}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0 6px}
+  .stat .l{color:var(--ink3);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+  .stat .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--ink2);font-size:12.5px;margin:6px 0 2px}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend svg{width:28px;height:8px}
+  .chartbox{position:relative}
+  .tip{position:absolute;pointer-events:none;background:#111214;border:1px solid var(--line);border-radius:6px;
+    padding:8px 10px;font-size:12.5px;min-width:170px;display:none;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .tip .t{font-weight:650;margin-bottom:4px}
+  .tip .r{display:flex;justify-content:space-between;gap:14px;color:var(--ink2)}
+  .tip .r b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--ink2);font-size:12.5px}
+  details table{margin-top:8px;font-size:12.5px}
+  details td,details th{padding:4px 8px}
+  details tbody tr{cursor:default}
+  .foot{color:var(--ink3);font-size:12px;margin-top:14px;line-height:1.55}
+  .foot b{color:var(--ink2);font-weight:600}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.tablewrap{overflow-x:auto}}
+  @media print{html,body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Portfolio Earned Value Dashboard</h1>
+      <div class="sub" id="subt">8 construction projects · all values in AED millions unless stated</div>
+    </div>
+    <div class="hright"><div class="date">Status date <b id="sd">30 Nov 2026</b><br>Baseline: approved budget (BAC)<br><span id="src">Data loaded 20 Nov 2026, 14:12 from 5 files</span></div>
+    <div class="hbtn">
+    <button id="btnSave" type="button" style="" title="Download this dashboard with the loaded data built in">Save updated copy</button>
+    <button id="btnLoad" type="button" class="primary" title="Pick the five CSV files: dim_project, dim_cost_code, fact_budget, fact_cost, fact_progress">Load new data</button>
+    <input id="fileIn" type="file" accept=".csv,text/csv" multiple="" hidden="">
+    </div></div>
+  </header>
+
+  <section class="slicers" aria-label="Filters">
+    <div class="sl"><label for="fMonth">As of month</label><select id="fMonth"><option value="2026-11">Nov 2026 (latest)</option><option value="2026-10">Oct 2026</option><option value="2026-09">Sep 2026</option><option value="2026-08">Aug 2026</option><option value="2026-07">Jul 2026</option><option value="2026-06">Jun 2026</option><option value="2026-05">May 2026</option><option value="2026-04">Apr 2026</option><option value="2026-03">Mar 2026</option><option value="2026-02">Feb 2026</option><option value="2026-01">Jan 2026</option><option value="2025-12">Dec 2025</option><option value="2025-11">Nov 2025</option><option value="2025-10">Oct 2025</option><option value="2025-09">Sep 2025</option><option value="2025-08">Aug 2025</option><option value="2025-07">Jul 2025</option><option value="2025-06">Jun 2025</option><option value="2025-05">May 2025</option><option value="2025-04">Apr 2025</option><option value="2025-03">Mar 2025</option><option value="2025-02">Feb 2025</option><option value="2025-01">Jan 2025</option></select></div>
+    <div class="sl"><label for="fSector">Sector</label><select id="fSector"><option value="">All sectors</option><option>Commercial</option><option>Education</option><option>Healthcare</option><option>Industrial</option><option>Infrastructure</option><option>Leisure</option><option>Residential</option></select></div>
+    <div class="sl"><label for="fCity">City</label><select id="fCity"><option value="">All cities</option><option>Abu Dhabi</option><option>Al Ain</option><option>Dubai</option><option>Ras Al Khaimah</option><option>Sharjah</option></select></div>
+    <div class="sl"><label for="fPm">Project manager</label><select id="fPm"><option value="">All project managers</option><option>Project Manager A</option><option>Project Manager B</option><option>Project Manager C</option><option>Project Manager D</option></select></div>
+    <div class="sl"><label for="fProject">Project</label><select id="fProject"><option value="">All projects</option><option value="P01">P01 – Creekside Residences</option><option value="P02">P02 – Harbour Day Clinic</option><option value="P03">P03 – Logistics Hub Phase 2</option><option value="P04">P04 – Oasis Primary School</option><option value="P05">P05 – Corniche Office Tower</option><option value="P06">P06 – Desert Road Interchange</option><option value="P07">P07 – Palm Grove Villas</option><option value="P08">P08 – Community Sports Centre</option></select></div>
+    <div class="sl grow"><span id="fCount"><b>8</b> of 8 projects</span></div>
+    <button id="fReset" type="button" disabled="">Reset filters</button>
+  </section>
+
+  <div id="loadMsg" class="msg ok" role="status" aria-live="polite" style=""><button type="button" class="x" aria-label="Dismiss">×</button><b>Loaded 8 projects, 4,524 cost transactions, Jan 2025 to Nov 2026. As-of month set to Nov 2026.</b></div>
+
+  <section class="kpis" id="kpis"><div class="kpi"><div class="lab">Portfolio CPI</div><div class="val">0.962<small></small></div><div class="note">AED 0.96 of work earned per AED 1.00 spent</div><div class="flag"><span style="color:var(--yellow)">▼</span> Over cost</div></div><div class="kpi"><div class="lab">Portfolio SPI</div><div class="val">0.955<small></small></div><div class="note">Earned 694.5m against 727.1m planned</div><div class="flag"><span style="color:var(--yellow)">▼</span> Behind schedule</div></div><div class="kpi"><div class="lab">Cost variance</div><div class="val">−27.6<small>m</small></div><div class="note">EV 694.5m − AC 722.1m</div><div class="flag"><span style="color:var(--yellow)">▼</span> 4.0% over earned value</div></div><div class="kpi"><div class="lab">Estimate at completion</div><div class="val">762.3<small>m</small></div><div class="note">Budget 732.3m</div><div class="flag"><span style="color:var(--yellow)">▼</span> 30.0m over budget (4.1%)</div></div></section>
+
+  <section class="row">
+    <div class="panel">
+      <h2>Cost performance index by project</h2>
+      <p class="hint">Bars show distance from 1.00 (on budget). Left of the line = over cost. Yellow = below 0.90. Click a bar to filter the page to that project.</p>
+      <div class="chartbox"><div id="bars"><svg viewBox="0 0 460 402" role="img" aria-label="CPI by project, lowest first"><line x1="172" x2="172" y1="22" y2="396" stroke="#34373b" stroke-width="1"></line><text x="172" y="16" fill="#8a8e94" font-size="11" text-anchor="middle" font-weight="400">0.85</text><line x1="231.00000000000006" x2="231.00000000000006" y1="22" y2="396" stroke="#34373b" stroke-width="1"></line><text x="231.00000000000006" y="16" fill="#8a8e94" font-size="11" text-anchor="middle" font-weight="400">0.90</text><line x1="290.0000000000001" x2="290.0000000000001" y1="22" y2="396" stroke="#34373b" stroke-width="1"></line><text x="290.0000000000001" y="16" fill="#8a8e94" font-size="11" text-anchor="middle" font-weight="400">0.95</text><line x1="349.0000000000002" x2="349.0000000000002" y1="22" y2="396" stroke="#f2f2f0" stroke-width="1.5"></line><text x="349.0000000000002" y="16" fill="#f2f2f0" font-size="11" text-anchor="middle" font-weight="650">1.00</text><line x1="408.0000000000002" x2="408.0000000000002" y1="22" y2="396" stroke="#34373b" stroke-width="1"></line><text x="408.0000000000002" y="16" fill="#8a8e94" font-size="11" text-anchor="middle" font-weight="400">1.05</text><g class="bar" data-id="P08" style="cursor:pointer"><rect x="0" y="26" width="460" height="46" fill="transparent"></rect><text x="160" y="50" fill="#f2f2f0" font-size="12" text-anchor="end">Community Sports Centre</text><rect x="210.30449711524915" y="34" width="138.69550288475074" height="24" rx="3" fill="#f5c518"></rect><text x="458" y="50" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">0.882</text></g><g class="bar" data-id="P03" style="cursor:pointer"><rect x="0" y="72" width="460" height="46" fill="transparent"></rect><text x="160" y="96" fill="#f2f2f0" font-size="12" text-anchor="end">Logistics Hub Phase 2</text><rect x="229.7483030508401" y="80" width="119.2516969491598" height="24" rx="3" fill="#f5c518"></rect><text x="458" y="96" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">0.899</text></g><g class="bar" data-id="P05" style="cursor:pointer"><rect x="0" y="118" width="460" height="46" fill="transparent"></rect><text x="160" y="142" fill="#f2f2f0" font-size="12" text-anchor="end">Corniche Office Tower</text><rect x="286.76652452291455" y="126" width="62.233475477085335" height="24" rx="3" fill="#6d7279"></rect><text x="458" y="142" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">0.947</text></g><g class="bar" data-id="P01" style="cursor:pointer"><rect x="0" y="164" width="460" height="46" fill="transparent"></rect><text x="160" y="188" fill="#f2f2f0" font-size="12" text-anchor="end">Creekside Residences</text><rect x="296.57941631861695" y="172" width="52.42058368138294" height="24" rx="3" fill="#6d7279"></rect><text x="458" y="188" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">0.956</text></g><g class="bar" data-id="P06" style="cursor:pointer"><rect x="0" y="210" width="460" height="46" fill="transparent"></rect><text x="160" y="234" fill="#f2f2f0" font-size="12" text-anchor="end">Desert Road Interchange</text><rect x="329.6672429995623" y="218" width="19.332757000437596" height="24" rx="3" fill="#6d7279"></rect><text x="458" y="234" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">0.984</text></g><g class="bar" data-id="P04" style="cursor:pointer"><rect x="0" y="256" width="460" height="46" fill="transparent"></rect><text x="160" y="280" fill="#f2f2f0" font-size="12" text-anchor="end">Oasis Primary School</text><rect x="348.9999999999999" y="264" width="2" height="24" rx="3" fill="#6d7279"></rect><text x="458" y="280" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">1.000</text></g><g class="bar" data-id="P02" style="cursor:pointer"><rect x="0" y="302" width="460" height="46" fill="transparent"></rect><text x="160" y="326" fill="#f2f2f0" font-size="12" text-anchor="end">Harbour Day Clinic</text><rect x="348.9999999999999" y="310" width="24.108498224660025" height="24" rx="3" fill="#6d7279"></rect><text x="458" y="326" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">1.020</text></g><g class="bar" data-id="P07" style="cursor:pointer"><rect x="0" y="348" width="460" height="46" fill="transparent"></rect><text x="160" y="372" fill="#f2f2f0" font-size="12" text-anchor="end">Palm Grove Villas</text><rect x="348.9999999999999" y="356" width="33.7817402309081" height="24" rx="3" fill="#6d7279"></rect><text x="458" y="372" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">1.029</text></g></svg></div><div class="tip" id="tipB"></div></div>
+    </div>
+    <div class="panel">
+      <h2>Project health</h2>
+      <p class="hint">At-risk projects first, then by weakest index, as of the selected month. Click a row to filter the page to that project; click it again to clear.</p>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Project</th><th>Status</th><th>CPI</th><th>SPI</th><th>Cost var.</th><th>EAC</th><th>EAC vs budget</th><th>Planned finish</th></tr></thead>
+        <tbody id="health"><tr data-id="P08"><td class="proj"><b>P08 Community Sports Centre</b><span>Leisure · Sharjah · Project Manager D</span></td><td><span class="pill risk">▲ At risk</span></td><td class="bad">0.882</td><td>0.925</td><td>−3.9</td><td>36.0</td><td>+4.2</td><td><span class="late">30 Sep 2026</span></td></tr><tr data-id="P03"><td class="proj"><b>P03 Logistics Hub Phase 2</b><span>Industrial · Dubai · Project Manager C</span></td><td><span class="pill risk">▲ At risk</span></td><td class="bad">0.899</td><td>0.942</td><td>−8.7</td><td>91.8</td><td>+9.3</td><td><span class="late">15 Nov 2026</span></td></tr><tr data-id="P05"><td class="proj"><b>P05 Corniche Office Tower</b><span>Commercial · Abu Dhabi · Project Manager A</span></td><td><span class="pill watch">◆ Watch</span></td><td>0.947</td><td>0.902</td><td>−8.9</td><td>191.7</td><td>+10.1</td><td>31 Mar 2027</td></tr><tr data-id="P01"><td class="proj"><b>P01 Creekside Residences</b><span>Residential · Dubai · Project Manager A</span></td><td><span class="pill watch">◆ Watch</span></td><td>0.956</td><td>0.970</td><td>−7.1</td><td>164.4</td><td>+7.3</td><td>20 Dec 2026</td></tr><tr data-id="P06"><td class="proj"><b>P06 Desert Road Interchange</b><span>Infrastructure · Sharjah · Project Manager B</span></td><td><span class="pill watch">◆ Watch</span></td><td>0.984</td><td>0.970</td><td>−1.9</td><td>119.4</td><td>+2.0</td><td><span class="late">31 Oct 2026</span></td></tr><tr data-id="P07"><td class="proj"><b>P07 Palm Grove Villas</b><span>Residential · Ras Al Khaimah · Project Manager C</span></td><td><span class="pill watch">◆ Watch</span></td><td>1.029</td><td>0.999</td><td>+1.8</td><td>63.2</td><td>−1.8</td><td>31 Dec 2026</td></tr><tr data-id="P02"><td class="proj"><b>P02 Harbour Day Clinic</b><span>Healthcare · Abu Dhabi · Project Manager B</span></td><td><span class="pill ok">● On track</span></td><td>1.020</td><td>1.000</td><td>+1.1</td><td>53.4</td><td>−1.1</td><td>30 Aug 2026 ✓</td></tr><tr data-id="P04"><td class="proj"><b>P04 Oasis Primary School</b><span>Education · Al Ain · Project Manager D</span></td><td><span class="pill ok">● On track</span></td><td>1.000</td><td>1.000</td><td>0.0</td><td>42.5</td><td>0.0</td><td>30 Jun 2026 ✓</td></tr></tbody>
+      </table>
+      </div>
+      <p class="rule"><b>Health rule.</b> <span class="pill risk">▲ At risk</span> CPI or SPI below 0.90 &nbsp; <span class="pill watch">◆ Watch</span> CPI or SPI below 1.00 &nbsp; <span class="pill ok">● On track</span> both at or above 1.00.<br>Tested on unrounded values, so a project shown as 0.900 can sit just above the 0.90 line.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="schead">
+      <div>
+        <h2 id="sctitle">S-curve: portfolio (8 projects)</h2>
+        <p class="hint">Planned value, earned value and actual cost, cumulative by month-end up to the as-of month. Shows the portfolio for the filtered projects, or one project when the Project slicer is set. Earned value below planned value = behind schedule; actual cost above earned value = over cost.</p>
+      </div>
+    </div>
+    <div class="stats" id="stats"><div class="stat"><div class="l">Budget (BAC)</div><div class="v">732.3m</div></div><div class="stat"><div class="l">Planned value</div><div class="v">727.1m</div></div><div class="stat"><div class="l">Earned value</div><div class="v">694.5m</div></div><div class="stat"><div class="l">Actual cost</div><div class="v">722.1m</div></div><div class="stat"><div class="l">CPI</div><div class="v">0.962</div></div><div class="stat"><div class="l">SPI</div><div class="v">0.955</div></div><div class="stat"><div class="l">Complete</div><div class="v">94.8% vs 99.3% planned</div></div><div class="stat"><div class="l">Projects</div><div class="v">8</div></div></div>
+    <div class="legend">
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#8f959c" stroke-width="2" stroke-dasharray="5 4"></line></svg>Planned value (PV)</span>
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#f5c518" stroke-width="3"></line></svg>Earned value (EV)</span>
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#f4f4f2" stroke-width="2"></line></svg>Actual cost (AC)</span>
+    </div>
+    <div class="chartbox"><div id="scurve"><svg id="scsvg" viewBox="0 0 1280 392" role="img" aria-label="S-curve for portfolio to Nov 2026"><line x1="58" x2="1162" y1="358" y2="358" stroke="#34373b"></line><text x="50" y="362" fill="#8a8e94" font-size="11.5" text-anchor="end">0</text><line x1="58" x2="1162" y1="276" y2="276" stroke="#34373b"></line><text x="50" y="280" fill="#8a8e94" font-size="11.5" text-anchor="end">200</text><line x1="58" x2="1162" y1="194" y2="194" stroke="#34373b"></line><text x="50" y="198" fill="#8a8e94" font-size="11.5" text-anchor="end">400</text><line x1="58" x2="1162" y1="112" y2="112" stroke="#34373b"></line><text x="50" y="116" fill="#8a8e94" font-size="11.5" text-anchor="end">600</text><line x1="58" x2="1162" y1="30" y2="30" stroke="#34373b"></line><text x="50" y="34" fill="#8a8e94" font-size="11.5" text-anchor="end">800</text><text x="50" y="14" fill="#8a8e94" font-size="11" text-anchor="end">AED m</text><line x1="58" x2="1162" y1="57.75372" y2="57.75372" stroke="#8a8e94" stroke-dasharray="2 4"></line><text x="64" y="52.75372" fill="#b9bcc1" font-size="11.5">Budget 732.3m</text><text x="58" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Jan 25</text><text x="158.36363636363637" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Mar 25</text><text x="258.72727272727275" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">May 25</text><text x="359.09090909090907" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Jul 25</text><text x="459.45454545454544" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Sep 25</text><text x="559.8181818181818" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Nov 25</text><text x="660.1818181818181" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Jan 26</text><text x="760.5454545454545" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Mar 26</text><text x="860.9090909090909" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">May 26</text><text x="961.2727272727274" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Jul 26</text><text x="1061.6363636363635" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Sep 26</text><text x="1162" y="376" fill="#8a8e94" font-size="11.5" text-anchor="middle">Nov 26</text><path d="M58.0 357.8 L108.2 357.2 L158.4 355.9 L208.5 353.8 L258.7 350.1 L308.9 344.5 L359.1 335.8 L409.3 323.0 L459.5 305.9 L509.6 283.2 L559.8 256.7 L610.0 226.2 L660.2 194.8 L710.4 167.5 L760.5 140.4 L810.7 118.3 L860.9 100.1 L911.1 86.8 L961.3 76.8 L1011.5 69.8 L1061.6 65.2 L1111.8 62.0 L1162.0 59.9" fill="none" stroke="#8f959c" stroke-width="2" stroke-dasharray="6 5"></path><path d="M58.0 357.8 L108.2 357.2 L158.4 355.9 L208.5 353.8 L258.7 350.1 L308.9 344.6 L359.1 335.8 L409.3 323.1 L459.5 306.0 L509.6 283.3 L559.8 257.0 L610.0 226.7 L660.2 195.5 L710.4 168.6 L760.5 141.9 L810.7 120.2 L860.9 102.6 L911.1 90.0 L961.3 80.5 L1011.5 73.9 L1061.6 69.4 L1111.8 66.4 L1162.0 62.0" fill="none" stroke="#f4f4f2" stroke-width="2" stroke-linejoin="round"></path><path d="M58.0 357.6 L108.2 357.5 L158.4 355.9 L208.5 353.5 L258.7 351.2 L308.9 344.8 L359.1 337.2 L409.3 323.5 L459.5 308.2 L509.6 286.1 L559.8 260.7 L610.0 232.0 L660.2 200.8 L710.4 174.6 L760.5 151.0 L810.7 130.7 L860.9 112.5 L911.1 101.0 L961.3 93.6 L1011.5 86.7 L1061.6 80.9 L1111.8 78.9 L1162.0 73.3" fill="none" stroke="#f5c518" stroke-width="3" stroke-linejoin="round"></path><circle cx="1162" cy="59.89254055499999" r="4" fill="#8f959c" stroke="#26282b" stroke-width="2"></circle><line x1="1168" y1="59.89254055499999" x2="1176" y2="59.89254055499999" stroke="#8f959c" stroke-width="1"></line><text x="1180" y="63.89254055499999" fill="#f2f2f0" font-size="12.5"><tspan font-weight="650">PV</tspan> 727.1m</text><circle cx="1162" cy="61.95331507619995" r="4" fill="#f4f4f2" stroke="#26282b" stroke-width="2"></circle><line x1="1168" y1="61.95331507619995" x2="1176" y2="75.89254055499998" stroke="#f4f4f2" stroke-width="1"></line><text x="1180" y="79.89254055499998" fill="#f2f2f0" font-size="12.5"><tspan font-weight="650">AC</tspan> 722.1m</text><circle cx="1162" cy="73.2735894" r="4" fill="#f5c518" stroke="#26282b" stroke-width="2"></circle><line x1="1168" y1="73.2735894" x2="1176" y2="91.89254055499998" stroke="#f5c518" stroke-width="1"></line><text x="1180" y="95.89254055499998" fill="#f2f2f0" font-size="12.5"><tspan font-weight="650">EV</tspan> 694.5m</text><g id="cross" style="display:none"><line id="cl" y1="30" y2="358" stroke="#b9bcc1" stroke-width="1"></line><circle id="c1" r="4.5" fill="#8f959c" stroke="#26282b" stroke-width="2"></circle><circle id="c3" r="4.5" fill="#f4f4f2" stroke="#26282b" stroke-width="2"></circle><circle id="c2" r="5" fill="#f5c518" stroke="#26282b" stroke-width="2"></circle></g><rect id="hit" x="58" y="30" width="1104" height="328" fill="transparent"></rect></svg></div><div class="tip" id="tipS"></div></div>
+    <details><summary>Show monthly figures</summary>
+      <table><thead><tr><th>Month</th><th></th><th>PV</th><th>EV</th><th>AC</th><th>CPI</th><th>SPI</th></tr></thead><tbody id="mtable"><tr><td>Jan 25</td><td></td><td>0.5</td><td>0.9</td><td>0.5</td><td>1.651</td><td>1.631</td></tr><tr><td>Feb 25</td><td></td><td>2.1</td><td>1.3</td><td>2.1</td><td>0.624</td><td>0.624</td></tr><tr><td>Mar 25</td><td></td><td>5.2</td><td>5.1</td><td>5.2</td><td>0.982</td><td>0.985</td></tr><tr><td>Apr 25</td><td></td><td>10.3</td><td>11.0</td><td>10.3</td><td>1.073</td><td>1.073</td></tr><tr><td>May 25</td><td></td><td>19.2</td><td>16.6</td><td>19.2</td><td>0.866</td><td>0.866</td></tr><tr><td>Jun 25</td><td></td><td>32.8</td><td>32.2</td><td>32.8</td><td>0.983</td><td>0.982</td></tr><tr><td>Jul 25</td><td></td><td>54.1</td><td>50.7</td><td>54.0</td><td>0.938</td><td>0.937</td></tr><tr><td>Aug 25</td><td></td><td>85.3</td><td>84.3</td><td>85.2</td><td>0.989</td><td>0.988</td></tr><tr><td>Sep 25</td><td></td><td>127.0</td><td>121.5</td><td>126.8</td><td>0.959</td><td>0.957</td></tr><tr><td>Oct 25</td><td></td><td>182.5</td><td>175.3</td><td>182.2</td><td>0.962</td><td>0.960</td></tr><tr><td>Nov 25</td><td></td><td>247.1</td><td>237.4</td><td>246.5</td><td>0.963</td><td>0.961</td></tr><tr><td>Dec 25</td><td></td><td>321.3</td><td>307.2</td><td>320.3</td><td>0.959</td><td>0.956</td></tr><tr><td>Jan 26</td><td></td><td>398.0</td><td>383.5</td><td>396.3</td><td>0.968</td><td>0.964</td></tr><tr><td>Feb 26</td><td></td><td>464.5</td><td>447.3</td><td>462.0</td><td>0.968</td><td>0.963</td></tr><tr><td>Mar 26</td><td></td><td>530.7</td><td>504.9</td><td>527.1</td><td>0.958</td><td>0.951</td></tr><tr><td>Apr 26</td><td></td><td>584.6</td><td>554.3</td><td>579.9</td><td>0.956</td><td>0.948</td></tr><tr><td>May 26</td><td></td><td>628.9</td><td>598.7</td><td>622.9</td><td>0.961</td><td>0.952</td></tr><tr><td>Jun 26</td><td></td><td>661.5</td><td>626.8</td><td>653.6</td><td>0.959</td><td>0.948</td></tr><tr><td>Jul 26</td><td></td><td>685.9</td><td>644.9</td><td>676.7</td><td>0.953</td><td>0.940</td></tr><tr><td>Aug 26</td><td></td><td>703.0</td><td>661.7</td><td>693.0</td><td>0.955</td><td>0.941</td></tr><tr><td>Sep 26</td><td></td><td>714.2</td><td>675.8</td><td>703.8</td><td>0.960</td><td>0.946</td></tr><tr><td>Oct 26</td><td></td><td>721.9</td><td>680.8</td><td>711.2</td><td>0.957</td><td>0.943</td></tr><tr><td>Nov 26</td><td></td><td>727.1</td><td>694.5</td><td>722.1</td><td>0.962</td><td>0.955</td></tr></tbody></table>
+    </details>
+  </section>
+
+  <p class="foot">
+    <b>Definitions.</b> PV = budget × planned % complete. EV = budget × actual % complete. AC = costs posted to date.
+    CPI = EV ÷ AC. SPI = EV ÷ PV. Cost variance = EV − AC. EAC = budget ÷ CPI per project; the portfolio EAC is the sum of project EACs. All figures follow the slicers: values are taken at the as-of month-end, and projects that had not started by then are left out.
+    <b>Status.</b> At risk: CPI or SPI below 0.90. Watch: either below 1.00. On track: both at or above 1.00. Tested on unrounded values.
+    <b>Loading data.</b> "Load new data" reads the five CSVs (dim_project, dim_cost_code, fact_budget, fact_cost, fact_progress) in this browser only; nothing is uploaded. Reopening this file shows its built-in data again, so use "Save updated copy" to keep a refreshed version. <b>Data notes.</b> Progress is recorded per project, not per cost code. <span id="notes">Reported % complete fell in: P01 Feb 25, P05 May 25, P06 Sep 26, P07 Jul 25, P08 Oct 26. 2 of 8 projects shown are at risk.</span>
+  </p>
+</div>
+
+<script>
+let DATA={"projects":[{"id":"P01","name":"Creekside Residences","sector":"Residential","city":"Dubai","pm":"Project Manager A","finish":"2026-12-20","bac":157065000,"months":[{"m":"2025-01","pv":471195,"ev":879564,"ac":467595.6},{"m":"2025-02","pv":1193694,"ev":722499,"ac":1197767.15},{"m":"2025-03","pv":2387388,"ev":1900486.5,"ac":2406592.4},{"m":"2025-04","pv":4130809.5,"ev":3094180.5,"ac":4165356.55},{"m":"2025-05","pv":6816621,"ev":5874231,"ac":6873401.69},{"m":"2025-06","pv":10633300.5,"ev":11685636,"ac":10719306.3},{"m":"2025-07","pv":16287640.5,"ev":16271934,"ac":16432610.84},{"m":"2025-08","pv":24219423,"ev":23842467,"ac":24438996.63},{"m":"2025-09","pv":34491474,"ev":32418216,"ac":34787494.88},{"m":"2025-10","pv":47873412,"ev":47150913,"ac":48291837.44},{"m":"2025-11","pv":63124423.5,"ev":60171601.5,"ac":63677483.57},{"m":"2025-12","pv":80197389,"ev":77417338.5,"ac":80910245.82},{"m":"2026-01","pv":97128996,"ev":95762530.5,"ac":97988960.83},{"m":"2026-02","pv":111076368,"ev":108186372,"ac":112049825.62},{"m":"2026-03","pv":124097056.5,"ev":120563094,"ac":125195845.94},{"m":"2026-04","pv":134007858,"ev":130568134.5,"ac":135187528.72},{"m":"2026-05","pv":141625510.5,"ev":138452797.5,"ac":142869431.79},{"m":"2026-06","pv":146887188,"ev":143353225.5,"ac":148178808.9},{"m":"2026-07","pv":150656748,"ev":145285125,"ac":151986422.11},{"m":"2026-08","pv":153216907.5,"ev":147138492,"ac":154558422.68},{"m":"2026-09","pv":154866090,"ev":149635825.5,"ac":156226297.16},{"m":"2026-10","pv":155996958,"ev":150593922,"ac":157371497.6},{"m":"2026-11","pv":156829402.5,"ev":152195985,"ac":159271497.6}]},{"id":"P02","name":"Harbour Day Clinic","sector":"Healthcare","city":"Abu Dhabi","pm":"Project Manager B","finish":"2026-08-30","bac":54499000,"months":[{"m":"2025-02","pv":136247.5,"ev":0,"ac":137903.38},{"m":"2025-03","pv":501390.8,"ev":997331.7,"ac":505042},{"m":"2025-04","pv":1095429.9,"ev":1536871.8,"ac":1102665.65},{"m":"2025-05","pv":2114561.2,"ev":1972863.8,"ac":2131197.23},{"m":"2025-06","pv":3716831.8,"ev":4000226.6,"ac":3752907.22},{"m":"2025-07","pv":6338233.7,"ev":6414532.3,"ac":6397263.89},{"m":"2025-08","pv":10289411.2,"ev":11046947.3,"ac":10382881.58},{"m":"2025-09","pv":15586714,"ev":16006356.3,"ac":15730298.34},{"m":"2025-10","pv":22420888.6,"ev":22835081,"ac":22629521.93},{"m":"2025-11","pv":29685605.3,"ev":30295994.1,"ac":29960896.86},{"m":"2025-12","pv":36835874.1,"ev":38007602.6,"ac":37182408.47},{"m":"2026-01","pv":42776265.1,"ev":43800846.3,"ac":43177895.75},{"m":"2026-02","pv":46809191.1,"ev":48302463.7,"ac":47245856.89},{"m":"2026-03","pv":49899284.4,"ev":51833998.9,"ac":50368981.01},{"m":"2026-04","pv":51833998.9,"ev":53278222.4,"ac":52318550.68},{"m":"2026-05","pv":53071126.2,"ev":54357302.6,"ac":53407828.36},{"m":"2026-06","pv":53795962.9,"ev":54499000,"ac":53407828.36},{"m":"2026-07","pv":54242854.7,"ev":54499000,"ac":53407828.36},{"m":"2026-08","pv":54499000,"ev":54499000,"ac":53407828.36},{"m":"2026-09","pv":54499000,"ev":54499000,"ac":53407828.36},{"m":"2026-10","pv":54499000,"ev":54499000,"ac":53407828.36},{"m":"2026-11","pv":54499000,"ev":54499000,"ac":53407828.36}]},{"id":"P03","name":"Logistics Hub Phase 2","sector":"Industrial","city":"Dubai","pm":"Project Manager C","finish":"2026-11-15","bac":82491000,"months":[{"m":"2025-03","pv":338213.1,"ev":527942.4,"ac":351813.41},{"m":"2025-04","pv":890902.8,"ev":1303357.8,"ac":914745.62},{"m":"2025-05","pv":1790054.7,"ev":1526083.5,"ac":1847799.99},{"m":"2025-06","pv":3184152.6,"ev":2210758.8,"ac":3277893.43},{"m":"2025-07","pv":5419658.7,"ev":4784478,"ac":5581202.5},{"m":"2025-08","pv":8834786.1,"ev":8942024.4,"ac":9098822.54},{"m":"2025-09","pv":13644011.4,"ev":12596375.7,"ac":14057407.66},{"m":"2025-10","pv":20482515.3,"ev":19624608.9,"ac":21104213.13},{"m":"2025-11","pv":28896597.3,"ev":27180784.5,"ac":29773391.61},{"m":"2025-12","pv":38902755.6,"ev":34984433.1,"ac":40085028.64},{"m":"2026-01","pv":49189383.3,"ev":45617523,"ac":50681827.4},{"m":"2026-02","pv":57718952.7,"ev":53404673.4,"ac":59475655.64},{"m":"2026-03","pv":65563846.8,"ev":60383412,"ac":67556927},{"m":"2026-04","pv":71296971.3,"ev":65209135.5,"ac":73467513.97},{"m":"2026-05","pv":75487514.1,"ev":69680147.7,"ac":77778712.46},{"m":"2026-06","pv":78201468,"ev":71305220.4,"ac":80581837.94},{"m":"2026-07","pv":80032768.2,"ev":73524228.3,"ac":82466017.52},{"m":"2026-08","pv":81187642.2,"ev":74621358.6,"ac":83655924.35},{"m":"2026-09","pv":81888815.7,"ev":76089698.4,"ac":84378029.99},{"m":"2026-10","pv":82342516.2,"ev":76370167.8,"ac":84842463.02},{"m":"2026-11","pv":82491000,"ev":77706522,"ac":86442463.02}]},{"id":"P04","name":"Oasis Primary School","sector":"Education","city":"Al Ain","pm":"Project Manager D","finish":"2026-06-30","bac":42461000,"months":[{"m":"2025-01","pv":67937.6,"ev":0,"ac":65020.44},{"m":"2025-02","pv":314211.4,"ev":314211.4,"ac":312761.57},{"m":"2025-03","pv":781282.4,"ev":518024.2,"ac":787117.02},{"m":"2025-04","pv":1571057,"ev":1936221.6,"ac":1582199.15},{"m":"2025-05","pv":2946793.4,"ev":3290727.5,"ac":2974902.59},{"m":"2025-06","pv":5125042.7,"ev":5001905.8,"ac":5171978.36},{"m":"2025-07","pv":8572875.9,"ev":8776688.7,"ac":8656401.98},{"m":"2025-08","pv":13421922.1,"ev":13646965.4,"ac":13552826.1},{"m":"2025-09","pv":19192372,"ev":19086219.5,"ac":19380373.07},{"m":"2025-10","pv":25468107.8,"ev":25947917.1,"ac":25721875.29},{"m":"2025-11","pv":30915854.1,"ev":31259788.2,"ac":31221863.57},{"m":"2025-12","pv":35268106.6,"ev":35858314.5,"ac":35619222.65},{"m":"2026-01","pv":38253114.9,"ev":38660740.5,"ac":38631875.64},{"m":"2026-02","pv":39989769.8,"ev":39964293.2,"ac":40386390.02},{"m":"2026-03","pv":41174431.7,"ev":41437689.9,"ac":41582076.22},{"m":"2026-04","pv":41845315.5,"ev":41853807.7,"ac":42259346.38},{"m":"2026-05","pv":42240202.8,"ev":42461000,"ac":42457863.03},{"m":"2026-06","pv":42461000,"ev":42461000,"ac":42457863.03},{"m":"2026-07","pv":42461000,"ev":42461000,"ac":42457863.03},{"m":"2026-08","pv":42461000,"ev":42461000,"ac":42457863.03},{"m":"2026-09","pv":42461000,"ev":42461000,"ac":42457863.03},{"m":"2026-10","pv":42461000,"ev":42461000,"ac":42457863.03},{"m":"2026-11","pv":42461000,"ev":42461000,"ac":42457863.03}]},{"id":"P05","name":"Corniche Office Tower","sector":"Commercial","city":"Abu Dhabi","pm":"Project Manager A","finish":"2027-03-31","bac":181577000,"months":[{"m":"2025-04","pv":290523.2,"ev":1870243.1,"ac":268493.29},{"m":"2025-05","pv":1089462,"ev":0,"ac":1033897.19},{"m":"2025-06","pv":2287870.2,"ev":1961031.6,"ac":2155652.9},{"m":"2025-07","pv":4139955.6,"ev":2088135.5,"ac":3902558.05},{"m":"2025-08","pv":6936241.4,"ev":7045187.6,"ac":6528266.63},{"m":"2025-09","pv":10912777.7,"ev":10567781.4,"ac":10271848.27},{"m":"2025-10","pv":16850345.6,"ev":13473013.4,"ac":15866767.94},{"m":"2025-11","pv":24930522.1,"ev":21861870.8,"ac":23480976.47},{"m":"2025-12","pv":36242769.2,"ev":32084655.9,"ac":34131194.21},{"m":"2026-01","pv":50841560,"ev":43887160.9,"ac":47866464.29},{"m":"2026-02","pv":66602443.6,"ev":59956725.4,"ac":62706373.65},{"m":"2026-03","pv":85958551.8,"ev":75372612.7,"ac":80946228.95},{"m":"2026-04","pv":105151240.7,"ev":91478492.6,"ac":99008205.46},{"m":"2026-05","pv":123690252.4,"ev":109000673.1,"ac":116470750.66},{"m":"2026-06","pv":139142455.1,"ev":123290783,"ac":131019578.62},{"m":"2026-07","pv":151925475.9,"ev":132605683.1,"ac":143056621.27},{"m":"2026-08","pv":161530899.2,"ev":141466640.7,"ac":152103499.49},{"m":"2026-09","pv":168249248.2,"ev":149855498.1,"ac":158424108.57},{"m":"2026-10","pv":173097354.1,"ev":152869676.3,"ac":162992517.72},{"m":"2026-11","pv":176855998,"ev":159606183,"ac":168492517.72}]},{"id":"P06","name":"Desert Road Interchange","sector":"Infrastructure","city":"Sharjah","pm":"Project Manager B","finish":"2026-10-31","bac":117477000,"months":[{"m":"2025-02","pv":411169.5,"ev":246701.7,"ac":407418.12},{"m":"2025-03","pv":1163022.3,"ev":1151274.6,"ac":1139380.82},{"m":"2025-04","pv":2314296.9,"ev":1303994.7,"ac":2263658.21},{"m":"2025-05","pv":4182181.2,"ev":3324599.1,"ac":4091725.9},{"m":"2025-06","pv":6978133.8,"ev":6249776.4,"ac":6830452.98},{"m":"2025-07","pv":11360025.9,"ev":10995847.2,"ac":11114169.16},{"m":"2025-08","pv":17786017.8,"ev":16270564.5,"ac":17406402.65},{"m":"2025-09","pv":26408829.6,"ev":24435216,"ac":25846007.2},{"m":"2025-10","pv":37921575.6,"ev":35019893.7,"ac":37109105.3},{"m":"2025-11","pv":51067251.9,"ev":48823441.2,"ac":49972460.92},{"m":"2025-12","pv":65481679.8,"ev":61569695.7,"ac":64077253.94},{"m":"2026-01","pv":79144254.9,"ev":76136843.7,"ac":77439243.09},{"m":"2026-02","pv":89717184.9,"ev":86075397.9,"ac":87793009.81},{"m":"2026-03","pv":98939129.4,"ev":92983045.5,"ac":96809846.55},{"m":"2026-04","pv":105412112.1,"ev":99526514.4,"ac":103149056.72},{"m":"2026-05","pv":110028958.2,"ev":104918708.7,"ac":107661310.44},{"m":"2026-06","pv":112989378.6,"ev":106669116,"ac":110557612.11},{"m":"2026-07","pv":114962992.2,"ev":108360784.8,"ac":112495611.77},{"m":"2026-08","pv":116219996.1,"ev":111426934.5,"ac":113720701.32},{"m":"2026-09","pv":116983596.6,"ev":111297709.8,"ac":114467508.23},{"m":"2026-10","pv":117477000,"ev":111544411.5,"ac":114950753.1},{"m":"2026-11","pv":117477000,"ev":113952690,"ac":115850753.1}]},{"id":"P07","name":"Palm Grove Villas","sector":"Residential","city":"Ras Al Khaimah","pm":"Project Manager C","finish":"2026-12-31","bac":65009000,"months":[{"m":"2025-05","pv":279538.7,"ev":650090,"ac":268854.54},{"m":"2025-06","pv":728100.8,"ev":1124655.7,"ac":704755.98},{"m":"2025-07","pv":1482205.2,"ev":1079149.4,"ac":1434317.16},{"m":"2025-08","pv":2691372.6,"ev":2171300.6,"ac":2611957.23},{"m":"2025-09","pv":4537628.2,"ev":4446615.6,"ac":4400905.56},{"m":"2025-10","pv":7450031.4,"ev":7346017,"ac":7222733.5},{"m":"2025-11","pv":11552099.3,"ev":11513093.9,"ac":11206979.69},{"m":"2025-12","pv":17363903.9,"ev":17662945.3,"ac":16842703.27},{"m":"2026-01","pv":24677416.4,"ev":24904947.9,"ac":23935829.33},{"m":"2026-02","pv":32101444.2,"ev":32725530.6,"ac":31134439.71},{"m":"2026-03","pv":40331583.6,"ev":39811511.6,"ac":39120131.76},{"m":"2026-04","pv":47430566.4,"ev":47300548.4,"ac":46005509.9},{"m":"2026-05","pv":53294378.2,"ev":53079848.5,"ac":51691881.1},{"m":"2026-06","pv":57448453.3,"ev":57916518.1,"ac":55721930.98},{"m":"2026-07","pv":60393361,"ev":60068316,"ac":58581225.03},{"m":"2026-08","pv":62317627.4,"ev":61914571.6,"ac":60444427.61},{"m":"2026-09","pv":63500791.2,"ev":63429281.3,"ac":61592136.74},{"m":"2026-10","pv":64261396.5,"ev":64163883,"ac":62333683.59},{"m":"2026-11","pv":64748964,"ev":64683955,"ac":62883683.59}]},{"id":"P08","name":"Community Sports Centre","sector":"Leisure","city":"Sharjah","pm":"Project Manager D","finish":"2026-09-30","bac":31729000,"months":[{"m":"2025-06","pv":174509.5,"ev":15864.5,"ac":179066.29},{"m":"2025-07","pv":514009.8,"ev":301425.5,"ac":530037.71},{"m":"2025-08","pv":1135898.2,"ev":1291370.3,"ac":1174126.53},{"m":"2025-09","pv":2201992.6,"ev":1944987.7,"ac":2277723.71},{"m":"2025-10","pv":4070830.7,"ev":3893148.3,"ac":4212282.83},{"m":"2025-11","pv":6916922,"ev":6256958.8,"ac":7159672.05},{"m":"2025-12","pv":11054383.6,"ev":9661480.5,"ac":11439746.97},{"m":"2026-01","pv":16029490.8,"ev":14744466.3,"ac":16590424.28},{"m":"2026-02","pv":20525490.1,"ev":18685208.1,"ac":21242065.76},{"m":"2026-03","pv":24694680.7,"ev":22524417.1,"ac":25559431.61},{"m":"2026-04","pv":27582019.7,"ev":25094466.1,"ac":28546010.78},{"m":"2026-05","pv":29482586.8,"ev":26753892.8,"ac":30512260.68},{"m":"2026-06","pv":30567718.6,"ev":27299631.6,"ac":31636062.93},{"m":"2026-07","pv":31202298.6,"ev":28073819.2,"ac":32292659.56},{"m":"2026-08","pv":31548144.7,"ev":28210253.9,"ac":32650603.76},{"m":"2026-09","pv":31729000,"ev":28492642,"ac":32838478.76},{"m":"2026-10","pv":31729000,"ev":28276884.8,"ac":32838478.76},{"m":"2026-11","pv":31729000,"ev":29349325,"ac":33258478.76}]}],"source":{"when":"20 Nov 2026, 14:12","files":5}};/*END-DATA*/
+const M=1e6, $=id=>document.getElementById(id);
+const f1=v=>(v/M).toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
+const sgn=v=>{const a=f1(Math.abs(v));return (a==='0.0'?'':v>0?'+':'−')+a;};
+const ix=v=>isFinite(v)?v.toFixed(3):'–';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mlab=m=>MON[+m.slice(5)-1]+' '+m.slice(2,4);
+const mlong=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
+const dlab=d=>+d.slice(8)+' '+MON[+d.slice(5,7)-1]+' '+d.slice(0,4);
+const mend=m=>m+'-'+String(new Date(+m.slice(0,4),+m.slice(5),0).getDate()).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LAB={risk:'▲ At risk',watch:'◆ Watch',ok:'● On track'};
+const rank={risk:0,watch:1,ok:2};
+
+// ---- slicers (rebuilt whenever data is loaded)
+let ALLM=[], LATEST='';
+const uniq=k=>[...new Set(DATA.projects.map(p=>p[k]))].sort();
+function initSlicers(){
+  ALLM=[...new Set(DATA.projects.flatMap(p=>p.months.map(m=>m.m)))].sort();
+  LATEST=ALLM[ALLM.length-1];
+  $('fMonth').innerHTML=[...ALLM].reverse().map(m=>`<option value="${m}">${mlong(m)}${m===LATEST?' (latest)':''}</option>`).join('');
+  [['fSector','sector','All sectors'],['fCity','city','All cities'],['fPm','pm','All project managers']].forEach(a=>{
+    $(a[0]).innerHTML=`<option value="">${a[2]}</option>`+uniq(a[1]).map(v=>`<option>${esc(v)}</option>`).join('');
+  });
+  $('fMonth').value=LATEST; curId='';
+  $('subt').textContent=DATA.projects.length+' construction projects · all values in AED millions unless stated';
+  const src=DATA.source;
+  $('src').textContent=src?'Data loaded '+src.when+' from '+src.files+' files':'Data: built-in snapshot';
+  $('btnSave').style.display=src?'':'none';
+}
+['fMonth','fSector','fCity','fPm'].forEach(id=>$(id).addEventListener('change',render));
+$('fProject').addEventListener('change',()=>{curId=$('fProject').value;render();});
+$('fReset').addEventListener('click',()=>{$('fMonth').value=LATEST;['fSector','fCity','fPm'].forEach(id=>$(id).value='');curId='';render();});
+
+// ---- metrics for one project as of a month (unrounded; status is tested on these)
+function metrics(p,asOf){
+  const ms=p.months.filter(m=>m.m<=asOf);
+  if(!ms.length) return null;
+  const last=ms[ms.length-1], pv=last.pv, ev=last.ev, ac=last.ac;
+  const cpi=ac>0?ev/ac:NaN, spi=pv>0?ev/pv:NaN;
+  const eac=cpi>0?p.bac/cpi:null;
+  const worst=Math.min(isFinite(cpi)?cpi:Infinity,isFinite(spi)?spi:Infinity);
+  const status=worst<0.90?'risk':worst<1?'watch':'ok';
+  const act=ev/p.bac, pl=pv/p.bac;
+  const late=p.finish<=mend(asOf) && act<1;
+  return {...p,ms,pv,ev,ac,cpi,spi,cv:ev-ac,eac,over:eac===null?null:eac-p.bac,worst,status,act,pl,late};
+}
+
+let ROWS=[], SORTED=[], curId='', asOf='';
+
+function render(){
+  asOf=$('fMonth').value;
+  const fs=$('fSector').value, fc=$('fCity').value, fp=$('fPm').value;
+  const pass=DATA.projects.filter(p=>(!fs||p.sector===fs)&&(!fc||p.city===fc)&&(!fp||p.pm===fp));
+  const all=pass.map(p=>metrics(p,asOf));
+  const started=all.filter(Boolean);
+  const notStarted=all.length-started.length;
+  // Project slicer lists only projects that pass the other slicers
+  if(!started.some(p=>p.id===curId)) curId='';
+  $('fProject').innerHTML='<option value="">All projects</option>'+started.map(p=>`<option value="${p.id}">${esc(p.id+' – '+p.name)}</option>`).join('');
+  $('fProject').value=curId;
+  ROWS=curId?started.filter(p=>p.id===curId):started;
+  SORTED=[...ROWS].sort((a,b)=>rank[a.status]-rank[b.status]||a.worst-b.worst);
+  $('sd').textContent=dlab(mend(asOf));
+  $('fCount').innerHTML=`<b>${ROWS.length}</b> of ${DATA.projects.length} projects`+(notStarted?` &middot; ${notStarted} not started by ${mlab(asOf)}`:'');
+  const filtered=fs||fc||fp||curId||asOf!==LATEST;
+  $('fReset').disabled=!filtered;
+  renderKpis(); renderBars(); renderTable(); draw(); renderNotes();
+  [['fMonth',asOf!==LATEST],['fSector',fs],['fCity',fc],['fPm',fp],['fProject',curId]].forEach(a=>$(a[0]).classList.toggle('on',!!a[1]));
+}
+
+// ---- KPI cards
+function renderKpis(){
+  const names=[curId?'Project CPI':'Portfolio CPI',curId?'Project SPI':'Portfolio SPI','Cost variance','Estimate at completion'];
+  if(!ROWS.length){$('kpis').innerHTML=names.map(n=>`<div class="kpi"><div class="lab">${n}</div><div class="val">–</div><div class="note">No projects match the filters</div></div>`).join('');return;}
+  const T=ROWS.reduce((t,p)=>({bac:t.bac+p.bac,pv:t.pv+p.pv,ev:t.ev+p.ev,ac:t.ac+p.ac}),{bac:0,pv:0,ev:0,ac:0});
+  const withE=ROWS.filter(p=>p.eac!==null), eac=withE.reduce((s,p)=>s+p.eac,0), bacE=withE.reduce((s,p)=>s+p.bac,0), noE=ROWS.length-withE.length;
+  const cpi=T.ac>0?T.ev/T.ac:NaN, spi=T.pv>0?T.ev/T.pv:NaN, cv=T.ev-T.ac, over=eac-bacE;
+  const cards=[
+    [names[0],ix(cpi),'',isFinite(cpi)?`AED ${cpi.toFixed(2)} of work earned per AED 1.00 spent`:'No cost posted yet',!isFinite(cpi)?'':cpi<1?'▼ Over cost':'▲ On or under cost'],
+    [names[1],ix(spi),'',`Earned ${f1(T.ev)}m against ${f1(T.pv)}m planned`,!isFinite(spi)?'':spi<1?'▼ Behind schedule':'▲ On or ahead of schedule'],
+    [names[2],sgn(cv),'m',`EV ${f1(T.ev)}m − AC ${f1(T.ac)}m`,cv<0?(T.ev>0?`▼ ${(Math.abs(cv)/T.ev*100).toFixed(1)}% over earned value`:'▼ Over cost'):'▲ On or under cost'],
+    [names[3],withE.length?f1(eac):'–',withE.length?'m':'',`Budget ${f1(bacE)}m`+(noE?` · excludes ${noE} with no earned value yet`:''),!withE.length?'':over>0?`▼ ${f1(over)}m over budget (${(over/bacE*100).toFixed(1)}%)`:`▲ ${f1(-over)}m under budget`]
+  ];
+  $('kpis').innerHTML=cards.map(c=>`<div class="kpi"><div class="lab">${c[0]}</div><div class="val">${c[1]}<small>${c[2]}</small></div><div class="note">${c[3]}</div><div class="flag">${c[4].replace(/^(.)/,'<span style="color:var(--yellow)">$1</span>')}</div></div>`).join('');
+}
+
+// ---- CPI bars (diverging from 1.00)
+function renderBars(){
+  const rows=ROWS.filter(r=>isFinite(r.cpi)).sort((a,b)=>a.cpi-b.cpi);
+  if(!rows.length){$('bars').innerHTML='<p class="empty">No projects match the filters.</p>';return;}
+  const W=460,rowH=46,top=26,left=172,right=52,H=top+rows.length*rowH+8;
+  const mn=Math.min(0.85,...rows.map(r=>r.cpi)), mx=Math.max(1.05,...rows.map(r=>r.cpi));
+  const step=[0.05,0.1,0.25,0.5,1,2,5].find(s=>(mx-mn)/s<=6)||10;
+  const lo=Math.floor(mn/step+1e-9)*step, hi=Math.ceil(mx/step-1e-9)*step;
+  const x=v=>left+(v-lo)/(hi-lo)*(W-left-right);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="CPI by project, lowest first">`;
+  for(let t=lo;t<=hi+1e-9;t+=step){
+    const one=Math.abs(t-1)<1e-9;
+    s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top-4}" y2="${H-6}" stroke="${one?'#f2f2f0':'#34373b'}" stroke-width="${one?1.5:1}"/>`+
+       `<text x="${x(t)}" y="${top-10}" fill="${one?'#f2f2f0':'#8a8e94'}" font-size="11" text-anchor="middle" font-weight="${one?650:400}">${t.toFixed(2)}</text>`;
+  }
+  rows.forEach((r,i)=>{
+    const y=top+i*rowH+8,h=rowH-22,x0=x(1),x1=x(r.cpi),bx=Math.min(x0,x1),bw=Math.max(2,Math.abs(x1-x0));
+    const col=r.cpi<0.90?'#f5c518':'#6d7279';
+    s+=`<g class="bar" data-id="${r.id}" style="cursor:pointer">`+
+       `<rect x="0" y="${y-8}" width="${W}" height="${rowH}" fill="transparent"/>`+
+       `<text x="${left-12}" y="${y+h/2+4}" fill="#f2f2f0" font-size="12" text-anchor="end">${esc(r.name.length>25?r.name.slice(0,24)+'…':r.name)}</text>`+
+       `<rect x="${bx}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${col}"/>`+
+       `<text x="${W-2}" y="${y+h/2+4}" fill="#f2f2f0" font-size="12.5" font-weight="600" text-anchor="end">${ix(r.cpi)}</text></g>`;
+  });
+  s+='</svg>';
+  $('bars').innerHTML=s;
+  const tip=$('tipB'),box=$('bars').parentNode;
+  box.querySelectorAll('.bar').forEach(g=>{
+    const r=ROWS.find(p=>p.id===g.dataset.id);
+    g.addEventListener('mousemove',e=>{
+      const b=box.getBoundingClientRect();
+      tip.innerHTML=`<div class="t">${esc(r.id+' '+r.name)}</div><div class="r">CPI<b>${ix(r.cpi)}</b></div><div class="r">Earned value<b>${f1(r.ev)}m</b></div><div class="r">Actual cost<b>${f1(r.ac)}m</b></div><div class="r">Cost variance<b>${sgn(r.cv)}m</b></div>`;
+      tip.style.display='block';
+      tip.style.left=Math.max(0,Math.min(e.clientX-b.left+14,b.width-190))+'px';tip.style.top=(e.clientY-b.top+12)+'px';
+    });
+    g.addEventListener('mouseleave',()=>tip.style.display='none');
+    g.addEventListener('click',()=>select(r.id));
+  });
+}
+
+// ---- health table
+function renderTable(){
+  if(!SORTED.length){$('health').innerHTML='<tr class="none"><td colspan="8">No projects match the filters.</td></tr>';return;}
+  const b=v=>v<0.90?' class="bad"':'';
+  $('health').innerHTML=SORTED.map(p=>
+    `<tr data-id="${p.id}"${p.id===curId?' class="sel"':''}><td class="proj"><b>${esc(p.id)} ${esc(p.name)}</b><span>${esc(p.sector)} &middot; ${esc(p.city)} &middot; ${esc(p.pm)}</span></td>`+
+    `<td><span class="pill ${p.status}">${LAB[p.status]}</span></td>`+
+    `<td${b(p.cpi)}>${ix(p.cpi)}</td><td${b(p.spi)}>${ix(p.spi)}</td><td>${sgn(p.cv)}</td><td>${p.eac===null?'–':f1(p.eac)}</td><td>${p.over===null?'–':sgn(p.over)}</td>`+
+    `<td>${p.late?`<span class="late">${dlab(p.finish)}</span>`:dlab(p.finish)}${p.act>=1?' ✓':''}</td></tr>`).join('');
+  document.querySelectorAll('#health tr[data-id]').forEach(tr=>tr.addEventListener('click',()=>select(tr.dataset.id)));
+}
+
+// ---- S-curve: selected project, or the filtered portfolio when no project is selected
+function niceMax(v){const e=Math.pow(10,Math.floor(Math.log10(v)));const n=v/e;const s=n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10;return s*e;}
+function select(id){ curId=(curId===id)?'':id; render(); }   // click again to clear, like Power BI cross-filtering
+function portfolioSeries(){
+  const first=ROWS.map(p=>p.ms[0].m).sort()[0];
+  return ALLM.filter(m=>m>=first&&m<=asOf).map(m=>{
+    const o={m,pv:0,ev:0,ac:0};
+    ROWS.forEach(p=>{let r=null;for(const x of p.ms){if(x.m<=m)r=x;else break;} if(r){o.pv+=r.pv;o.ev+=r.ev;o.ac+=r.ac;}});
+    return o;
+  });
+}
+function draw(){
+  if(!ROWS.length){$('sctitle').textContent='S-curve';$('stats').innerHTML='';$('scurve').innerHTML='<p class="empty">No projects match the filters, so there is no S-curve to show.</p>';$('mtable').innerHTML='';return;}
+  let p;
+  if(curId){ p=ROWS[0]; $('sctitle').textContent='S-curve: '+p.id+' '+p.name; }
+  else{
+    const ms=portfolioSeries(), last=ms[ms.length-1], bac=ROWS.reduce((s,r)=>s+r.bac,0);
+    p={name:'portfolio',bac,ms,pv:last.pv,ev:last.ev,ac:last.ac,cpi:last.ac>0?last.ev/last.ac:NaN,spi:last.pv>0?last.ev/last.pv:NaN,act:last.ev/bac,pl:last.pv/bac};
+    $('sctitle').textContent='S-curve: portfolio ('+ROWS.length+(ROWS.length===1?' project)':' projects)');
+  }
+  const ms=p.ms,n=ms.length;
+  $('stats').innerHTML=[['Budget (BAC)',f1(p.bac)+'m'],['Planned value',f1(p.pv)+'m'],['Earned value',f1(p.ev)+'m'],['Actual cost',f1(p.ac)+'m'],
+    ['CPI',ix(p.cpi)],['SPI',ix(p.spi)],['Complete',(p.act*100).toFixed(1)+'% vs '+(p.pl*100).toFixed(1)+'% planned'],
+    curId?['Planned finish',dlab(p.finish)+(p.late?' (passed)':'')]:['Projects',String(ROWS.length)]]
+    .map(s=>`<div class="stat"><div class="l">${s[0]}</div><div class="v">${s[1]}</div></div>`).join('');
+  const W=1280,H=392,l=58,r=118,t=30,b=34;
+  const maxV=Math.max(p.bac,...ms.map(m=>Math.max(m.pv,m.ev,m.ac)));
+  const step=niceMax(maxV/M/5), top=Math.ceil(maxV/M/step)*step;
+  const x=i=>l+(n===1?0:i/(n-1))*(W-l-r), y=v=>t+(1-(v/M)/top)*(H-t-b);
+  let s=`<svg id="scsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="S-curve for ${esc(p.name)} to ${mlong(asOf)}">`;
+  for(let v=0;v<=top+1e-9;v+=step){
+    s+=`<line x1="${l}" x2="${W-r}" y1="${y(v*M)}" y2="${y(v*M)}" stroke="#34373b"/><text x="${l-8}" y="${y(v*M)+4}" fill="#8a8e94" font-size="11.5" text-anchor="end">${v%1?v.toFixed(1):v}</text>`;
+  }
+  s+=`<text x="${l-8}" y="${t-16}" fill="#8a8e94" font-size="11" text-anchor="end">AED m</text>`;
+  s+=`<line x1="${l}" x2="${W-r}" y1="${y(p.bac)}" y2="${y(p.bac)}" stroke="#8a8e94" stroke-dasharray="2 4"/><text x="${l+6}" y="${y(p.bac)-5}" fill="#b9bcc1" font-size="11.5">Budget ${f1(p.bac)}m</text>`;
+  ms.forEach((m,i)=>{ if(n<=12||i%2===(n-1)%2) s+=`<text x="${x(i)}" y="${H-b+18}" fill="#8a8e94" font-size="11.5" text-anchor="middle">${mlab(m.m)}</text>`; });
+  const path=k=>ms.map((m,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(m[k]).toFixed(1)).join(' ');
+  s+=`<path d="${path('pv')}" fill="none" stroke="#8f959c" stroke-width="2" stroke-dasharray="6 5"/>`+
+     `<path d="${path('ac')}" fill="none" stroke="#f4f4f2" stroke-width="2" stroke-linejoin="round"/>`+
+     `<path d="${path('ev')}" fill="none" stroke="#f5c518" stroke-width="3" stroke-linejoin="round"/>`;
+  const last=ms[n-1];
+  const labs=[['PV',last.pv,'#8f959c'],['EV',last.ev,'#f5c518'],['AC',last.ac,'#f4f4f2']].map(a=>({k:a[0],v:a[1],c:a[2],y:y(a[1])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<labs.length;i++) if(labs[i].y-labs[i-1].y<16) labs[i].y=labs[i-1].y+16;
+  const overflow=labs[labs.length-1].y-(H-b); if(overflow>0) labs.forEach(a=>a.y-=overflow);
+  labs.forEach(a=>{ s+=`<circle cx="${x(n-1)}" cy="${y(a.v)}" r="4" fill="${a.c}" stroke="#26282b" stroke-width="2"/>`+
+    `<line x1="${x(n-1)+6}" y1="${y(a.v)}" x2="${x(n-1)+14}" y2="${a.y}" stroke="${a.c}" stroke-width="1"/>`+
+    `<text x="${x(n-1)+18}" y="${a.y+4}" fill="#f2f2f0" font-size="12.5"><tspan font-weight="650">${a.k}</tspan> ${f1(a.v)}m</text>`; });
+  s+=`<g id="cross" style="display:none"><line id="cl" y1="${t}" y2="${H-b}" stroke="#b9bcc1" stroke-width="1"/>`+
+     `<circle id="c1" r="4.5" fill="#8f959c" stroke="#26282b" stroke-width="2"/><circle id="c3" r="4.5" fill="#f4f4f2" stroke="#26282b" stroke-width="2"/><circle id="c2" r="5" fill="#f5c518" stroke="#26282b" stroke-width="2"/></g>`+
+     `<rect id="hit" x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="transparent"/></svg>`;
+  $('scurve').innerHTML=s;
+  const svg=$('scsvg'),tip=$('tipS'),box=$('scurve').parentNode;
+  $('hit').addEventListener('mousemove',e=>{
+    const bb=svg.getBoundingClientRect(),sx=(e.clientX-bb.left)/bb.width*W;
+    const i=n===1?0:Math.max(0,Math.min(n-1,Math.round((sx-l)/(W-l-r)*(n-1)))),m=ms[i];
+    $('cross').style.display='';
+    $('cl').setAttribute('x1',x(i));$('cl').setAttribute('x2',x(i));
+    [['c1','pv'],['c2','ev'],['c3','ac']].forEach(a=>{$(a[0]).setAttribute('cx',x(i));$(a[0]).setAttribute('cy',y(m[a[1]]));});
+    tip.innerHTML=`<div class="t">${mlab(m.m)}</div><div class="r">Planned value<b>${f1(m.pv)}m</b></div><div class="r">Earned value<b>${f1(m.ev)}m</b></div><div class="r">Actual cost<b>${f1(m.ac)}m</b></div>`+
+      `<div class="r">CPI<b>${m.ac?ix(m.ev/m.ac):'–'}</b></div><div class="r">SPI<b>${m.pv?ix(m.ev/m.pv):'–'}</b></div>`;
+    tip.style.display='block';
+    const b2=box.getBoundingClientRect(),px=e.clientX-b2.left;
+    tip.style.left=(px>b2.width-220?px-200:px+16)+'px';tip.style.top=Math.max(0,e.clientY-b2.top-40)+'px';
+  });
+  $('hit').addEventListener('mouseleave',()=>{tip.style.display='none';$('cross').style.display='none';});
+  $('mtable').innerHTML=ms.map(m=>`<tr><td>${mlab(m.m)}</td><td></td><td>${f1(m.pv)}</td><td>${f1(m.ev)}</td><td>${f1(m.ac)}</td><td>${m.ac?ix(m.ev/m.ac):'–'}</td><td>${m.pv?ix(m.ev/m.pv):'–'}</td></tr>`).join('');
+}
+
+// ---- data notes follow the slicers too
+function renderNotes(){
+  const noCost=ROWS.filter(p=>p.act<1 && p.ms.length>1 && p.ms[p.ms.length-1].ac===p.ms[p.ms.length-2].ac);
+  const dips=[];ROWS.forEach(p=>p.ms.forEach((m,i)=>{if(i&&m.ev<p.ms[i-1].ev)dips.push(p.id+' '+mlab(m.m))}));
+  const nRisk=ROWS.filter(p=>p.status==='risk').length;
+  $('notes').textContent=
+    (noCost.length?noCost.map(p=>p.id).join(', ')+(noCost.length>1?' have':' has')+' no costs posted in '+mlab(asOf)+' although not complete, so actual cost may be understated. ':'')+
+    (dips.length?'Reported % complete fell in: '+dips.join(', ')+'. ':'')+
+    (ROWS.length?nRisk+' of '+ROWS.length+' projects shown are at risk.':'');
+}
+
+// ---- Load new data: read the five CSVs, check them, rebuild DATA, re-render
+const SPEC={
+  project:{label:'dim_project (project list)',need:['ProjectID','ProjectName','Sector','City','PlannedFinish','ProjectManager']},
+  costcode:{label:'dim_cost_code (cost codes)',need:['CostCode']},
+  budget:{label:'fact_budget (budget)',need:['ProjectID','CostCode','BudgetAED']},
+  cost:{label:'fact_cost (cost transactions)',need:['PostingDate','ProjectID','CostCode','AmountAED']},
+  progress:{label:'fact_progress (monthly progress)',need:['ProjectID','MonthEnd','PlannedPctComplete','ActualPctComplete']}
+};
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const first=text.split(/\r?\n/,1)[0], d=(first.split(';').length>first.split(',').length)?';':',';
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===d){row.push(cur);cur='';}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cur);cur=''; rows.push(row);row=[]; }
+    else cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  const body=rows.filter(r=>r.some(v=>v.trim()!==''));
+  const head=(body.shift()||[]).map(h=>h.trim());
+  return {head,rows:body};
+}
+function identify(head,name){
+  const h=new Set(head.map(x=>x.toLowerCase())), n=name.toLowerCase();
+  if(h.has('projectname')) return 'project';
+  if(h.has('budgetaed')) return 'budget';
+  if(h.has('amountaed')||h.has('postingdate')||h.has('transactionid')) return 'cost';
+  if(h.has('plannedpctcomplete')||h.has('actualpctcomplete')||h.has('monthend')) return 'progress';
+  if(h.has('costcategory')||h.has('discipline')||(h.has('costcode')&&!h.has('projectid'))) return 'costcode';
+  for(const [k,re] of [['progress',/progress/],['budget',/budget/],['costcode',/cost[ _-]?code/],['cost',/cost/],['project',/project/]]) if(re.test(n)) return k;
+  return null;
+}
+function toNum(v){ let t=String(v).trim().replace(/[\s,]/g,''); if(t==='') return NaN; let pc=false; if(t.endsWith('%')){pc=true;t=t.slice(0,-1);} const x=Number(t); return pc?x/100:x; }
+// dates: YYYY-MM-DD, or D/M/YYYY and M/D/YYYY when the column makes the order clear
+function dateParser(values,colName,warn,errs){
+  const parts=values.map(v=>{const t=String(v).trim();let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return{iso:[+m[1],+m[2],+m[3]]};m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);if(m)return{a:+m[1],b:+m[2],y:+m[3]};return null;});
+  const amb=parts.filter(p=>p&&p.y), dayFirst=amb.some(p=>p.a>12), monFirst=amb.some(p=>p.b>12);
+  if(dayFirst&&monFirst) errs.push(`${colName}: dates mix day-first and month-first formats. Use YYYY-MM-DD.`);
+  else if(amb.length&&!dayFirst&&!monFirst) warn.push(`${colName}: dates like "${values[parts.indexOf(amb[0])]}" could be day-first or month-first; read as day-first. Use YYYY-MM-DD to be safe.`);
+  const p2=n=>String(n).padStart(2,'0');
+  return i=>{const p=parts[i]; if(!p) return null; let y,m,d; if(p.iso)[y,m,d]=p.iso; else{y=p.y; if(monFirst){m=p.a;d=p.b;}else{d=p.a;m=p.b;}}
+    if(m<1||m>12||d<1||d>31) return null; return y+'-'+p2(m)+'-'+p2(d);};
+}
+function buildData(tables,fileCount){
+  const errs=[],warn=[]; const E=(m)=>{errs.push(m);};
+  const col=(t,name)=>{const i=t.head.findIndex(h=>h.toLowerCase()===name.toLowerCase());return r=>(r[i]===undefined?'':String(r[i]).trim());};
+  const few=(list,what)=>{ if(list.length) E(`${what}: ${list.slice(0,5).join(', ')}${list.length>5?` and ${list.length-5} more`:''}.`); };
+  // projects
+  const tp=tables.project, pid=col(tp,'ProjectID'), fin=dateParser(tp.rows.map(col(tp,'PlannedFinish')),'dim_project PlannedFinish',warn,errs);
+  const proj=new Map(), dupP=[], badFin=[];
+  tp.rows.forEach((r,i)=>{const id=pid(r); if(!id){E(`dim_project row ${i+2}: ProjectID is empty.`);return;} if(proj.has(id)){dupP.push(id);return;}
+    const f=fin(i); if(!f) badFin.push(`${id} (row ${i+2})`);
+    proj.set(id,{id,name:col(tp,'ProjectName')(r),sector:col(tp,'Sector')(r),city:col(tp,'City')(r),pm:col(tp,'ProjectManager')(r),finish:f,bac:0,cost:new Map(),prog:new Map()});});
+  few(dupP,'dim_project has duplicate ProjectID'); few(badFin,'dim_project PlannedFinish is not a valid date for');
+  const codes=new Set(tables.costcode.rows.map(col(tables.costcode,'CostCode')));
+  const unkCode=new Set();
+  // budget
+  const tb=tables.budget; { const a=col(tb,'ProjectID'),c=col(tb,'CostCode'),v=col(tb,'BudgetAED'); const orph=new Set(),bad=[];
+    tb.rows.forEach((r,i)=>{const p=proj.get(a(r)); if(!p){orph.add(a(r)||'(blank)');return;} const x=toNum(v(r)); if(!isFinite(x)){bad.push('row '+(i+2));return;} if(!codes.has(c(r)))unkCode.add(c(r)); p.bac+=x;});
+    few([...orph],'fact_budget has projects that are not in dim_project'); few(bad,'fact_budget BudgetAED is not a number in'); }
+  // cost
+  const tc=tables.cost; let nCost=0; { const a=col(tc,'ProjectID'),c=col(tc,'CostCode'),v=col(tc,'AmountAED'); const dp=dateParser(tc.rows.map(col(tc,'PostingDate')),'fact_cost PostingDate',warn,errs); const orph=new Set(),bad=[],badD=[];
+    tc.rows.forEach((r,i)=>{const p=proj.get(a(r)); if(!p){orph.add(a(r)||'(blank)');return;} const x=toNum(v(r)); if(!isFinite(x)){bad.push('row '+(i+2));return;} const d=dp(i); if(!d){badD.push('row '+(i+2));return;}
+      if(!codes.has(c(r)))unkCode.add(c(r)); const m=d.slice(0,7); p.cost.set(m,(p.cost.get(m)||0)+x); nCost++;});
+    few([...orph],'fact_cost has projects that are not in dim_project'); few(bad,'fact_cost AmountAED is not a number in'); few(badD,'fact_cost PostingDate is not a valid date in'); }
+  // progress
+  const tg=tables.progress; { const a=col(tg,'ProjectID'),pl=col(tg,'PlannedPctComplete'),ac=col(tg,'ActualPctComplete'); const dp=dateParser(tg.rows.map(col(tg,'MonthEnd')),'fact_progress MonthEnd',warn,errs); const orph=new Set(),bad=[],badD=[],dup=[],range=[];
+    tg.rows.forEach((r,i)=>{const p=proj.get(a(r)); if(!p){orph.add(a(r)||'(blank)');return;} const x=toNum(pl(r)),y=toNum(ac(r)); if(!isFinite(x)||!isFinite(y)){bad.push('row '+(i+2));return;} const d=dp(i); if(!d){badD.push('row '+(i+2));return;}
+      if(x<0||y<0||x>1.5||y>1.5){range.push('row '+(i+2));return;} const m=d.slice(0,7); if(p.prog.has(m)){dup.push(p.id+' '+m);return;} p.prog.set(m,{pl:x,act:y});});
+    few([...orph],'fact_progress has projects that are not in dim_project'); few(bad,'fact_progress percentages are not numbers in'); few(badD,'fact_progress MonthEnd is not a valid date in');
+    few(range,'fact_progress percentages must be fractions between 0 and 1 (0.85, not 85); out of range in'); few(dup,'fact_progress has more than one row for the same project and month'); }
+  // assemble
+  const projects=[], noProg=[], noBud=[], lateCost=[];
+  proj.forEach(p=>{
+    if(!p.prog.size){noProg.push(p.id);return;}
+    if(!(p.bac>0)){noBud.push(p.id);return;}
+    const ms=[...p.prog.keys()].sort(), cm=[...p.cost.keys()].sort(); let cum=0,k=0; const months=[];
+    ms.forEach(m=>{ while(k<cm.length&&cm[k]<=m){cum+=p.cost.get(cm[k]);k++;} const g=p.prog.get(m); months.push({m,pv:Math.round(p.bac*g.pl*100)/100,ev:Math.round(p.bac*g.act*100)/100,ac:Math.round(cum*100)/100}); });
+    let after=0; for(;k<cm.length;k++) after+=p.cost.get(cm[k]); if(after>0) lateCost.push(`${p.id} (${f1(after)}m)`);
+    projects.push({id:p.id,name:p.name,sector:p.sector,city:p.city,pm:p.pm,finish:p.finish,bac:p.bac,months});
+  });
+  few(noBud,'These projects have progress but no budget in fact_budget');
+  if(!errs.length&&!projects.length) E('No project has both a budget and progress rows.');
+  if(noProg.length) warn.push(`Left out because they have no rows in fact_progress: ${noProg.join(', ')}.`);
+  if(lateCost.length) warn.push(`Costs dated after the project's latest progress month are not counted yet: ${lateCost.join(', ')}.`);
+  unkCode.delete(''); if(unkCode.size) warn.push(`Cost codes not listed in dim_cost_code: ${[...unkCode].slice(0,6).join(', ')}.`);
+  const now=new Date(), p2=n=>String(n).padStart(2,'0');
+  return {errs,warn,nCost,data:{projects:projects.sort((a,b)=>a.id<b.id?-1:1),source:{when:`${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${p2(now.getHours())}:${p2(now.getMinutes())}`,files:fileCount}}};
+}
+function showMsg(kind,title,lines){
+  const el=$('loadMsg'); el.className='msg '+kind; el.style.display='';
+  el.innerHTML=`<button type="button" class="x" aria-label="Dismiss">×</button><b>${esc(title)}</b>`+(lines.length?'<ul>'+lines.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':'');
+  el.querySelector('.x').addEventListener('click',()=>{el.style.display='none';});
+}
+async function loadFiles(fileList){
+  const files=[...fileList]; if(!files.length) return;
+  const errs=[], tables={}, names={};
+  for(const f of files){
+    let t; try{ t=parseCSV(await f.text()); }catch(e){ errs.push(`${f.name}: could not be read.`); continue; }
+    const kind=identify(t.head,f.name);
+    if(!kind){ errs.push(`${f.name}: not recognised as one of the five tables (columns found: ${t.head.slice(0,6).join(', ')||'none'}).`); continue; }
+    if(tables[kind]){ errs.push(`${f.name} and ${names[kind]} both look like ${SPEC[kind].label}. Pick one of each.`); continue; }
+    tables[kind]=t; names[kind]=f.name;
+  }
+  Object.keys(SPEC).forEach(k=>{
+    if(!tables[k]){ errs.push(`Missing file: ${SPEC[k].label}, with columns ${SPEC[k].need.join(', ')}.`); return; }
+    const have=new Set(tables[k].head.map(h=>h.toLowerCase())), miss=SPEC[k].need.filter(c=>!have.has(c.toLowerCase()));
+    if(miss.length) errs.push(`${names[k]}: missing column${miss.length>1?'s':''} ${miss.join(', ')}.`);
+    else if(!tables[k].rows.length) errs.push(`${names[k]}: has a header but no data rows.`);
+  });
+  if(errs.length){ showMsg('err','Data not loaded. The dashboard still shows the previous data.',errs); return; }
+  const res=buildData(tables,files.length);
+  if(res.errs.length){ showMsg('err','Data not loaded. The dashboard still shows the previous data.',res.errs); return; }
+  DATA=res.data;
+  ['fSector','fCity','fPm'].forEach(id=>$(id).value='');
+  initSlicers(); render();
+  showMsg(res.warn.length?'warn':'ok',`Loaded ${DATA.projects.length} projects, ${res.nCost.toLocaleString('en-GB')} cost transactions, ${mlong(ALLM[0])} to ${mlong(LATEST)}. As-of month set to ${mlong(LATEST)}.`,res.warn);
+}
+$('btnLoad').addEventListener('click',()=>{$('fileIn').value='';$('fileIn').click();});
+$('fileIn').addEventListener('change',e=>loadFiles(e.target.files));
+
+// ---- Save updated copy: this page with the loaded data built in
+$('btnSave').addEventListener('click',()=>{
+  const src=document.documentElement.outerHTML, a=src.indexOf('let DA'+'TA='), b=src.indexOf(';/*END-'+'DATA*/');
+  if(a<0||b<a){ showMsg('err','Could not save a copy from this browser.',[]); return; }
+  const html='<!DOCTYPE html>\n'+src.slice(0,a)+'let DA'+'TA='+JSON.stringify(DATA).replace(/</g,'\\u003c')+src.slice(b);
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'})), link=document.createElement('a');
+  link.href=url; link.download='portfolio-evm-dashboard-'+LATEST+'.html'; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+
+$('loadMsg').style.display='none'; $('loadMsg').innerHTML='';
+initSlicers(); render();
+</script>
+
+
+</body></html>
