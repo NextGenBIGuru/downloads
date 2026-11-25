@@ -1,0 +1,284 @@
+/// Home table for the model's measures.
+table 'Key Measures'
+	lineageTag: dff439e3-8ecc-446c-9242-6efa7e7ff131
+
+	/// Total approved budget (AED) for the selected projects and cost codes; not time-phased, so date filters don't change it.
+	measure 'Total Budget' = SUM ( Budget[BudgetAED] )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: 63143838-3254-4603-b408-26980926ed42
+
+	/// Actual cost (AED) posted in the selected period.
+	measure 'Actual Cost' = SUM ( Cost[AmountAED] )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: 6f96b058-5535-4c55-aa80-6d8331e5f672
+
+	/// Cumulative actual cost (AED) from the start of the data up to the last selected date; blank after the data cut-off.
+	measure 'Actual Cost to Date' =
+			VAR SelectedEndDate = MAX ( 'Date'[Date] )
+			VAR SelectedStartDate = MIN ( 'Date'[Date] )
+			VAR DataCutOff =
+			    CALCULATE ( MAX ( Cost[PostingDate] ), REMOVEFILTERS () )
+			RETURN
+			    IF (
+			        SelectedStartDate <= DataCutOff,
+			        CALCULATE (
+			            [Actual Cost],
+			            REMOVEFILTERS ( 'Date' ),
+			            'Date'[Date] <= SelectedEndDate
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: 4f5e77df-333b-4693-9eab-b2618ea1c898
+
+	/// Planned value (AED): per project, budget × latest cumulative planned % complete on or before the selected date.
+	measure 'Planned Value' =
+			VAR SelectedEndDate = MAX ( 'Date'[Date] )
+			VAR SelectedStartDate = MIN ( 'Date'[Date] )
+			VAR ProgressCutOff =
+			    CALCULATE ( MAX ( Progress[MonthEnd] ), REMOVEFILTERS () )
+			RETURN
+			    IF (
+			        SelectedStartDate <= ProgressCutOff,
+			        SUMX (
+			            VALUES ( Project[ProjectID] ),
+			            VAR StatusDate =
+			                CALCULATE (
+			                    MAX ( Progress[MonthEnd] ),
+			                    REMOVEFILTERS ( 'Date' ),
+			                    Progress[MonthEnd] <= SelectedEndDate
+			                )
+			            VAR PlannedPct =
+			                CALCULATE (
+			                    SUM ( Progress[PlannedPctComplete] ),
+			                    REMOVEFILTERS ( 'Date' ),
+			                    Progress[MonthEnd] = StatusDate
+			                )
+			            RETURN
+			                [Total Budget] * PlannedPct
+			        )
+			    )
+		formatString: #,0
+		displayFolder: EVM
+		lineageTag: 089fd4ac-94c9-43eb-a792-adcef361b856
+
+	/// Earned value (AED): per project, budget × latest cumulative actual % complete on or before the selected date.
+	measure 'Earned Value' =
+			VAR SelectedEndDate = MAX ( 'Date'[Date] )
+			VAR SelectedStartDate = MIN ( 'Date'[Date] )
+			VAR ProgressCutOff =
+			    CALCULATE ( MAX ( Progress[MonthEnd] ), REMOVEFILTERS () )
+			RETURN
+			    IF (
+			        SelectedStartDate <= ProgressCutOff,
+			        SUMX (
+			            VALUES ( Project[ProjectID] ),
+			            VAR StatusDate =
+			                CALCULATE (
+			                    MAX ( Progress[MonthEnd] ),
+			                    REMOVEFILTERS ( 'Date' ),
+			                    Progress[MonthEnd] <= SelectedEndDate
+			                )
+			            VAR ActualPct =
+			                CALCULATE (
+			                    SUM ( Progress[ActualPctComplete] ),
+			                    REMOVEFILTERS ( 'Date' ),
+			                    Progress[MonthEnd] = StatusDate
+			                )
+			            RETURN
+			                [Total Budget] * ActualPct
+			        )
+			    )
+		formatString: #,0
+		displayFolder: EVM
+		lineageTag: e4a8330f-6bc6-4049-a294-9f04fbfa7d8b
+
+	/// Planned % complete at the selected date (Planned Value ÷ Total Budget; budget-weighted across projects).
+	measure 'Planned % Complete' = DIVIDE ( [Planned Value], [Total Budget] )
+		formatString: 0.0%
+		displayFolder: EVM
+		lineageTag: bc3b91de-86ec-4c0e-82a3-69329e4fb53a
+
+	/// Actual % complete at the selected date (Earned Value ÷ Total Budget; budget-weighted across projects).
+	measure 'Actual % Complete' = DIVIDE ( [Earned Value], [Total Budget] )
+		formatString: 0.0%
+		displayFolder: EVM
+		lineageTag: c8a009a3-aa83-4fdb-ab1c-b1bbb34ffd9b
+
+	/// Cost Performance Index: Earned Value ÷ Actual Cost to Date; below 1 means over budget.
+	measure CPI = DIVIDE ( [Earned Value], [Actual Cost to Date] )
+		formatString: 0.00
+		displayFolder: EVM
+		lineageTag: 349862a6-bc4d-41f0-93a4-e99f3e5e6813
+
+	/// Schedule Performance Index: Earned Value ÷ Planned Value; below 1 means behind schedule.
+	measure SPI = DIVIDE ( [Earned Value], [Planned Value] )
+		formatString: 0.00
+		displayFolder: EVM
+		lineageTag: 9ce2f751-d1ad-4f84-9855-1e9cae2851db
+
+	/// Cost variance (AED): Earned Value − Actual Cost to Date; negative means over budget.
+	measure 'Cost Variance' = [Earned Value] - [Actual Cost to Date]
+		formatString: #,0
+		displayFolder: EVM
+		lineageTag: 8a147cc4-f591-4ea8-85ba-806073c4e756
+
+	/// Schedule variance (AED): Earned Value − Planned Value; negative means behind schedule.
+	measure 'Schedule Variance' = [Earned Value] - [Planned Value]
+		formatString: #,0
+		displayFolder: EVM
+		lineageTag: bdd19a1c-213c-4a8b-a841-4268110b7c1c
+
+	/// Cost variance as a share of earned value (Cost Variance ÷ Earned Value); negative means over budget.
+	measure 'Cost Variance %' = DIVIDE ( [Cost Variance], [Earned Value] )
+		formatString: 0.0%
+		displayFolder: EVM
+		lineageTag: a1d8e28b-e9b8-42ae-9a61-b6a98b947b62
+
+	/// Forecast final cost (AED): sum over projects of budget ÷ CPI; a project with no performance data yet counts at its budget.
+	measure 'Estimate at Completion' =
+			VAR HasPerformanceData =
+			    NOT ISBLANK ( [Earned Value] ) || NOT ISBLANK ( [Actual Cost to Date] )
+			RETURN
+			    IF (
+			        HasPerformanceData,
+			        SUMX (
+			            VALUES ( Project[ProjectID] ),
+			            VAR ProjectCPI = [CPI]
+			            RETURN
+			                IF (
+			                    ISBLANK ( ProjectCPI ),
+			                    [Total Budget],
+			                    DIVIDE ( [Total Budget], ProjectCPI )
+			                )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: EVM
+		lineageTag: dd876a14-f744-4c42-a5cb-4429803fc00a
+
+	/// Forecast budget variance at completion (AED): Total Budget − Estimate at Completion; negative means forecast overrun.
+	measure 'Variance at Completion' =
+			VAR EAC = [Estimate at Completion]
+			RETURN
+			    IF ( NOT ISBLANK ( EAC ), [Total Budget] - EAC )
+		formatString: #,0
+		displayFolder: EVM
+		lineageTag: 0407fd05-eb99-4efd-9ad6-87db305a84ba
+
+	/// On track if CPI and SPI are both ≥ 0.95, At risk if either is below 0.90, otherwise Watch.
+	measure 'Project Health' =
+			VAR OnTrackThreshold = 0.95
+			VAR AtRiskThreshold = 0.90
+			VAR CurrentCPI = [CPI]
+			VAR CurrentSPI = [SPI]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( CurrentCPI ) || ISBLANK ( CurrentSPI ), BLANK (),
+			        CurrentCPI < AtRiskThreshold || CurrentSPI < AtRiskThreshold, "At risk",
+			        CurrentCPI < OnTrackThreshold || CurrentSPI < OnTrackThreshold, "Watch",
+			        "On track"
+			    )
+		displayFolder: Status
+		lineageTag: 4367fbae-9102-46a6-9036-95a24f0ba0f2
+
+	/// Hex colour for Project Health, for conditional formatting: red for At risk, amber for Watch, green for On track; blank when health is blank.
+	measure 'Project Health Colour' =
+			VAR _Health = [Project Health]
+			RETURN
+			    SWITCH (
+			        _Health,
+			        "At risk", "#D13438",
+			        "Watch", "#F2A900",
+			        "On track", "#107C10"
+			    )
+		displayFolder: Status
+		lineageTag: 55000793-9500-44e0-964c-69c106288397
+
+	/// Sort order for Project Health: 1 At risk, 2 Watch, 3 On track, 4 no status yet. Sort ascending to put at-risk projects first.
+	measure 'Project Health Sort' =
+			VAR _Health = [Project Health]
+			RETURN
+			    SWITCH (
+			        _Health,
+			        "At risk", 1,
+			        "Watch", 2,
+			        "On track", 3,
+			        4
+			    )
+		formatString: 0
+		displayFolder: Status
+		lineageTag: 3bed141c-26d6-4063-93ad-757db58bce31
+
+	/// Number of risks on the register for the current selection; includes Open, Mitigating and Closed risks unless filtered by Status.
+	measure 'Risk Count' = COUNTROWS ( 'Risk' )
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: c7b72061-71a0-440e-aed0-d78e8da5deb4
+
+	/// Average risk score before mitigation, where each risk scores Likelihood × Impact (1 to 25).
+	measure 'Average Risk Score' = AVERAGEX ( 'Risk', 'Risk'[Likelihood] * 'Risk'[Impact] )
+		formatString: 0.0
+		displayFolder: Risk
+		lineageTag: bdf5ac4e-f8e5-4609-81f8-d531b7e18a7c
+
+	/// Average risk score after mitigation, where each risk scores Residual Likelihood × Residual Impact (1 to 25). Compare with Average Risk Score to see how much mitigation reduces exposure.
+	measure 'Residual Risk Score' = AVERAGEX ( 'Risk', 'Risk'[ResidualLikelihood] * 'Risk'[ResidualImpact] )
+		formatString: 0.0
+		displayFolder: Risk
+		lineageTag: 63eda890-17d7-4d3f-8191-82c0d063218c
+
+	/// Hex background colour for a risk matrix cell, from the cell's score (Likelihood × Impact): red for 15–25, amber for 5–12, green for 1–4. Blank unless exactly one likelihood and one impact rating are in context.
+	measure 'Risk Matrix Colour' =
+			VAR _Likelihood = SELECTEDVALUE ( 'Likelihood'[Likelihood] )
+			VAR _Impact = SELECTEDVALUE ( 'Impact'[Impact] )
+			VAR _Score = _Likelihood * _Impact
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Likelihood ) && NOT ISBLANK ( _Impact ),
+			        SWITCH (
+			            TRUE (),
+			            _Score >= 15, "#D13438",
+			            _Score >= 5, "#F2A900",
+			            "#107C10"
+			        )
+			    )
+		displayFolder: Risk
+		lineageTag: addf2c26-96c0-4ee8-a370-3223c2cbf51f
+
+	/// Hex text colour for a risk matrix cell: dark grey on amber, white on red and green, and the cell's own fill colour when the cell has no risks, so its 0 doesn't show.
+	measure 'Risk Matrix Text Colour' =
+			VAR _Fill = [Risk Matrix Colour]
+			VAR _Count = [Risk Count]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Fill ),
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( _Count ), _Fill,
+			            _Fill = "#F2A900", "#3C3C3B",
+			            "#FFFFFF"
+			        )
+			    )
+		displayFolder: Risk
+		lineageTag: b48e1a38-6199-46d1-a2b0-0d2a0b7f8c35
+
+	/// Risk Count with 0 instead of blank, for the risk matrix: every cell then renders and takes its Risk Matrix Colour, even when no risks fall in it. Use Risk Count everywhere else.
+	measure 'Risk Matrix Count' = COALESCE ( [Risk Count], 0 )
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: 6c53b47f-637f-43a9-8054-28b816042799
+
+	column _Placeholder
+		isHidden
+		lineageTag: 6715aa0a-eb06-4a89-8ff2-6d9ede71e8c4
+		isNameInferred
+		sourceColumn: [_Placeholder]
+
+	partition 'Key Measures' = calculated
+		mode: import
+		source = ROW("_Placeholder", BLANK())
+

@@ -1,0 +1,37 @@
+/// Five-point likelihood scale for risk ratings: 1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain. Filters Risk on its before-mitigation Likelihood.
+table Likelihood
+	lineageTag: 37be6631-e8c6-4c11-b93f-9af8c290a888
+
+	/// Likelihood rating, 1 (Rare) to 5 (Almost certain).
+	column Likelihood
+		dataType: int64
+		isKey
+		lineageTag: b2674fc2-ddac-4ea9-856b-64709da633d5
+		summarizeBy: none
+		sourceColumn: Likelihood
+
+	/// Likelihood name, sorted by rating from Rare to Almost certain.
+	column LikelihoodLabel
+		dataType: string
+		lineageTag: 8932df17-7ebd-4a18-815f-7931633e03ad
+		summarizeBy: none
+		sourceColumn: LikelihoodLabel
+		sortByColumn: Likelihood
+
+	partition Likelihood = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Likelihood = Int64.Type, LikelihoodLabel = text],
+				        {
+				            {1, "Rare"},
+				            {2, "Unlikely"},
+				            {3, "Possible"},
+				            {4, "Likely"},
+				            {5, "Almost certain"}
+				        }
+				    )
+				in
+				    Source
+

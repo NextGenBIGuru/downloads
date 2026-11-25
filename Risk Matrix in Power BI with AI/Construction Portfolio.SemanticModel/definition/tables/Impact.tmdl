@@ -1,0 +1,37 @@
+/// Five-point impact scale for risk ratings: 1 Minor, 2 Moderate, 3 Significant, 4 Major, 5 Severe. Filters Risk on its before-mitigation Impact.
+table Impact
+	lineageTag: 45c4ec37-b01d-4a6f-9d98-fce4ea997d55
+
+	/// Impact rating, 1 (Minor) to 5 (Severe).
+	column Impact
+		dataType: int64
+		isKey
+		lineageTag: 76ad5580-d6d3-4164-8e88-888700ead674
+		summarizeBy: none
+		sourceColumn: Impact
+
+	/// Impact name, sorted by rating from Minor to Severe.
+	column ImpactLabel
+		dataType: string
+		lineageTag: b915962e-3373-4013-aacc-8005ad48966c
+		summarizeBy: none
+		sourceColumn: ImpactLabel
+		sortByColumn: Impact
+
+	partition Impact = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Impact = Int64.Type, ImpactLabel = text],
+				        {
+				            {1, "Minor"},
+				            {2, "Moderate"},
+				            {3, "Significant"},
+				            {4, "Major"},
+				            {5, "Severe"}
+				        }
+				    )
+				in
+				    Source
+

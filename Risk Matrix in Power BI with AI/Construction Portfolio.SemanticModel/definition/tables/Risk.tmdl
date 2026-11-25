@@ -1,0 +1,110 @@
+/// Project risk register, one row per risk (from fact_risk.csv). Likelihood and Impact are 1–5 ratings before mitigation; ResidualLikelihood and ResidualImpact are the ratings after mitigation.
+table Risk
+	lineageTag: 176d3990-1d1d-42b2-9aa7-a0e1d0466b14
+
+	/// Risk register reference, e.g. R001.
+	column RiskID
+		dataType: string
+		lineageTag: d9b15f54-e980-46f3-b168-3aa818b9267e
+		summarizeBy: none
+		sourceColumn: RiskID
+
+	column ProjectID
+		dataType: string
+		isHidden
+		lineageTag: 9bf6ed62-f415-41b0-a6eb-345a16c31b02
+		summarizeBy: none
+		sourceColumn: ProjectID
+
+	/// Risk category: Health and safety, Site, Design, Approvals, Commercial or Procurement.
+	column Category
+		dataType: string
+		lineageTag: c5ff6f20-95c4-48e2-9e9b-078ce7a1c080
+		summarizeBy: none
+		sourceColumn: Category
+
+	/// What could go wrong.
+	column Description
+		dataType: string
+		lineageTag: f1cf13a2-8186-4bca-94b5-591435bcee47
+		summarizeBy: none
+		sourceColumn: Description
+
+	/// Role accountable for managing the risk.
+	column OwnerRole
+		dataType: string
+		lineageTag: 54e62c10-7633-4d7e-88e5-c3761b0c94c9
+		summarizeBy: none
+		sourceColumn: OwnerRole
+
+	/// Date the risk was added to the register.
+	column DateRaised
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 73d05aad-0bf3-493a-8e6c-763912ca0ece
+		summarizeBy: none
+		sourceColumn: DateRaised
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Likelihood rating before mitigation, 1 (Rare) to 5 (Almost certain). Use the Likelihood table to slice.
+	column Likelihood
+		dataType: int64
+		isHidden
+		lineageTag: 902ff75f-b12f-4478-b128-9b35717c30b7
+		summarizeBy: none
+		sourceColumn: Likelihood
+
+	/// Impact rating before mitigation, 1 (Minor) to 5 (Severe). Use the Impact table to slice.
+	column Impact
+		dataType: int64
+		isHidden
+		lineageTag: 63275a29-e1a8-401f-8f2d-18eb6635dd19
+		summarizeBy: none
+		sourceColumn: Impact
+
+	/// Open, Mitigating or Closed.
+	column Status
+		dataType: string
+		lineageTag: 6aaf52c9-14d7-43f7-b7a4-7ee238a368c6
+		summarizeBy: none
+		sourceColumn: Status
+
+	/// Likelihood rating after mitigation, 1 to 5.
+	column ResidualLikelihood
+		dataType: int64
+		isHidden
+		lineageTag: f83472b8-ef73-4bf2-a60d-132fb5cc2bf8
+		summarizeBy: none
+		sourceColumn: ResidualLikelihood
+
+	/// Impact rating after mitigation, 1 to 5.
+	column ResidualImpact
+		dataType: int64
+		isHidden
+		lineageTag: c17cdcc6-1924-4247-91ba-a7c32190fa10
+		summarizeBy: none
+		sourceColumn: ResidualImpact
+
+	/// Draft mitigation action (what to do, owner, deadline) for the ten open risks with the highest score as of 21 Nov 2026; blank for all other risks. Loaded from risk_mitigation_draft.csv, so edit the drafts there and refresh.
+	column 'Mitigation draft'
+		dataType: string
+		lineageTag: 6f1d7631-97f2-4d36-abca-bdd72b1dc1a1
+		summarizeBy: none
+		sourceColumn: Mitigation draft
+
+	partition Risk = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(RiskDataFolder & "\fact_risk.csv"), [Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"RiskID", type text}, {"ProjectID", type text}, {"Category", type text}, {"Description", type text}, {"OwnerRole", type text}, {"DateRaised", type date}, {"Likelihood", Int64.Type}, {"Impact", Int64.Type}, {"Status", type text}, {"ResidualLikelihood", Int64.Type}, {"ResidualImpact", Int64.Type}}, "en-US"),
+				    DraftSource = Csv.Document(File.Contents(RiskDataFolder & "\risk_mitigation_draft.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    DraftHeaders = Table.PromoteHeaders(DraftSource, [PromoteAllScalars=true]),
+				    DraftTypes = Table.TransformColumnTypes(DraftHeaders, {{"RiskID", type text}, {"Mitigation draft", type text}}, "en-US"),
+				    MergedDrafts = Table.NestedJoin(ChangedTypes, {"RiskID"}, DraftTypes, {"RiskID"}, "Drafts", JoinKind.LeftOuter),
+				    ExpandedDrafts = Table.ExpandTableColumn(MergedDrafts, "Drafts", {"Mitigation draft"}, {"Mitigation draft"})
+				in
+				    ExpandedDrafts
+
