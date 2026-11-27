@@ -1,0 +1,63 @@
+/// Home table for the scorecard's measures.
+table 'Key Measures'
+	lineageTag: 4f2669cd-8acb-40ed-917c-c4939498fd84
+
+	/// Answer-key items scored for the selected run(s).
+	measure 'Items Scored' = COUNTROWS ( Score )
+		formatString: 0
+		lineageTag: 4f459c9a-2760-4867-8f09-dc5977d7b6de
+
+	/// Items the takeoff got right: counts exact, room areas within 2%.
+	measure 'Items Correct' = SUM ( Score[Correct] )
+		formatString: 0
+		lineageTag: 00cc6b87-c3db-4705-8c64-9b1204fd6891
+
+	/// Items the takeoff got wrong or left out.
+	measure 'Items Wrong' = [Items Scored] - [Items Correct]
+		formatString: 0
+		lineageTag: e5296dfd-f0b1-4ea7-a270-034b691d6f52
+
+	/// Share of answer-key items the takeoff got right.
+	measure 'Accuracy %' = DIVIDE ( [Items Correct], [Items Scored] )
+		formatString: 0%
+		lineageTag: a6c01770-fae3-49b4-a8ee-c825a70b7fd3
+
+	/// Share of door and window counts (type and floor) that are exact.
+	measure 'Count Accuracy %' = CALCULATE ( [Accuracy %], Score[Category] IN { "Door", "Window" } )
+		formatString: 0%
+		lineageTag: 35834e83-78db-4d35-b975-9e2cba19f30f
+
+	/// Share of room areas within 2% of the true net internal area.
+	measure 'Area Accuracy %' = CALCULATE ( [Accuracy %], Score[Category] = "Room" )
+		formatString: 0%
+		lineageTag: be4b6a11-4181-4511-ac4c-4816bdd7a5a8
+
+	/// True net internal area of the rooms, m2.
+	measure 'True Area m2' = CALCULATE ( SUM ( Score[TrueQuantity] ), Score[Category] = "Room" )
+		formatString: #,0.00
+		lineageTag: b22e4d0b-5825-4b58-ace5-4e5e212b3d27
+
+	/// Room area in the takeoff, m2.
+	measure 'AI Area m2' = CALCULATE ( SUM ( Score[AIQuantity] ), Score[Category] = "Room" )
+		formatString: #,0.00
+		lineageTag: a5bd66a7-5777-49f0-894c-8766dd99da3e
+
+	/// Total room area in the takeoff against the truth.
+	measure 'Area Difference %' = DIVIDE ( [AI Area m2] - [True Area m2], [True Area m2] )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: e27e3403-f59a-45ae-995a-4133b53942f5
+
+	/// Cell colour for the Status column.
+	measure 'Status Colour' = SWITCH ( MAX ( Score[Status] ), "Correct", "#DCEFD9", "Wrong", "#F8D7D3", "Missing", "#FCE8C3" )
+		lineageTag: 9a64b921-ca56-4d3a-87e0-fca73bb6e26d
+
+	column _Placeholder
+		isHidden
+		lineageTag: fe18689c-7e01-4b2a-ad24-acf66dd6b36c
+		isNameInferred
+		sourceColumn: [_Placeholder]
+
+	partition 'Key Measures' = calculated
+		mode: import
+		source = ROW("_Placeholder", BLANK())
+

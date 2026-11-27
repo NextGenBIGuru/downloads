@@ -1,0 +1,142 @@
+{
+ "rules": {
+  "counts": "exact",
+  "areas": "within 2% of the true net internal area"
+ },
+ "rooms": {
+  "Ground": [
+   {
+    "room": "G.01",
+    "name": "WAITING",
+    "area_m2": 30.1275
+   },
+   {
+    "room": "G.02",
+    "name": "RECEPTION OFFICE",
+    "area_m2": 7.2
+   },
+   {
+    "room": "G.03",
+    "name": "CONSULT 1",
+    "area_m2": 17.28
+   },
+   {
+    "room": "G.04",
+    "name": "CONSULT 2",
+    "area_m2": 17.28
+   },
+   {
+    "room": "G.05",
+    "name": "CONSULT 3",
+    "area_m2": 17.28
+   },
+   {
+    "room": "G.06",
+    "name": "TREATMENT",
+    "area_m2": 19.44
+   },
+   {
+    "room": "G.07",
+    "name": "CORRIDOR",
+    "area_m2": 46.8
+   },
+   {
+    "room": "G.08",
+    "name": "WC MALE",
+    "area_m2": 11.61
+   },
+   {
+    "room": "G.09",
+    "name": "WC FEMALE",
+    "area_m2": 11.61
+   },
+   {
+    "room": "G.10",
+    "name": "ACCESSIBLE WC",
+    "area_m2": 10.32
+   },
+   {
+    "room": "G.11",
+    "name": "STORE",
+    "area_m2": 12.9
+   },
+   {
+    "room": "G.12",
+    "name": "STAFF ROOM",
+    "area_m2": 18.06
+   },
+   {
+    "room": "G.13",
+    "name": "STAIR",
+    "area_m2": 12.9
+   },
+   {
+    "room": "G.14",
+    "name": "PHARMACY",
+    "area_m2": 19.35
+   }
+  ],
+  "First": [
+   {
+    "room": "F.01",
+    "name": "OPEN OFFICE",
+    "area_m2": 56.16
+   },
+   {
+    "room": "F.02",
+    "name": "MEETING ROOM",
+    "area_m2": 23.04
+   },
+   {
+    "room": "F.03",
+    "name": "MANAGER",
+    "area_m2": 15.12
+   },
+   {
+    "room": "F.04",
+    "name": "OFFICE 2",
+    "area_m2": 15.84
+   },
+   {
+    "room": "F.05",
+    "name": "CORRIDOR",
+    "area_m2": 46.8
+   },
+   {
+    "room": "F.06",
+    "name": "WC MALE",
+    "area_m2": 11.61
+   },
+   {
+    "room": "F.07",
+    "name": "WC FEMALE",
+    "area_m2": 11.61
+   },
+   {
+    "room": "F.08",
+    "name": "ACCESSIBLE WC",
+    "area_m2": 10.32
+   },
+   {
+    "room": "F.09",
+    "name": "RECORDS",
+    "area_m2": 12.9
+   },
+   {
+    "room": "F.10",
+    "name": "KITCHENETTE",
+    "area_m2": 18.06
+   },
+   {
+    "room": "F.11",
+    "name": "STAIR",
+    "area_m2": 12.9
+   },
+   {
+    "room": "F.12",
+    "name": "PLANT ROOM",
+    "area_m2": 19.35
+   }
+  ]
+ }
+}

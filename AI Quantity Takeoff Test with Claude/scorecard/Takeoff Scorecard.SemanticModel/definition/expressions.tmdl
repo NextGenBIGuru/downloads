@@ -1,0 +1,8 @@
+/// Folder with answer-key\answer_key.csv and the takeoffs\ folder (no trailing backslash).
+expression DataFolder = "C:\NextGenBIGuru\AI Quantity Takeoff Test with Claude\Round 1 - clean PDF" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ee5b25b9-772b-4942-825e-6866636c7bb3
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

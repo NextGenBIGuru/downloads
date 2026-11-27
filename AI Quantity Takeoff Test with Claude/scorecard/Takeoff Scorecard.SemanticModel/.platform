@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Takeoff Scorecard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "be9eb982-9c28-46d2-98f4-6cb4d49e13e8"
+  }
+}

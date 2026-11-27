@@ -1,0 +1,67 @@
+/// Every takeoff CSV in the takeoffs folder; the run name comes from the file name (takeoff_v1.csv is v1).
+table Takeoff
+	lineageTag: a0a03a0d-983f-44cf-bfda-6255d28a3c40
+
+	column Run
+		dataType: string
+		lineageTag: 94ab5a26-7d75-4c0d-8936-a67270f05009
+		summarizeBy: none
+		sourceColumn: Run
+
+	column Category
+		dataType: string
+		lineageTag: acd68f16-e8bc-4808-bf0b-e405aff6be2f
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Floor
+		dataType: string
+		lineageTag: 3cb79538-10f3-4462-b599-69ee2b692b20
+		summarizeBy: none
+		sourceColumn: Floor
+
+	column Item
+		dataType: string
+		lineageTag: 577b13c5-c7ce-4acd-afc5-81e9cfa0290a
+		summarizeBy: none
+		sourceColumn: Item
+
+	column Unit
+		dataType: string
+		lineageTag: 31a8613e-a033-4a7f-b0cd-e60b2cdb713b
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column Quantity
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 9895f9c5-4b7f-4ae2-9cae-f566998315d8
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Note
+		dataType: string
+		lineageTag: c06c5c08-fc51-4539-89be-fbdfb99a3ea5
+		summarizeBy: none
+		sourceColumn: Note
+
+	partition Takeoff = m
+		mode: import
+		source =
+				let
+				    Files = Folder.Files(DataFolder & "\takeoffs"),
+				    CsvFiles = Table.SelectRows(Files, each Text.Lower([Extension]) = ".csv" and Text.StartsWith(Text.Lower([Name]), "takeoff")),
+				    Parsed = Table.AddColumn(CsvFiles, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true])),
+				    WithRun = Table.AddColumn(Parsed, "Run", each let n = Text.BeforeDelimiter([Name], ".", {0, RelativePosition.FromEnd}) in if Text.Contains(n, "_") then Text.AfterDelimiter(n, "_", {0, RelativePosition.FromEnd}) else n, type text),
+				    Kept = Table.SelectColumns(WithRun, {"Run", "Data"}),
+				    Expanded = Table.ExpandTableColumn(Kept, "Data", {"Category", "Floor", "Item", "Unit", "Quantity", "Note"}),
+				    Clean = Table.TransformColumns(Expanded, {
+				        {"Category", each if _ = null then null else let t = Text.Lower(Text.Trim(_)) in if Text.StartsWith(t, "door") then "Door" else if Text.StartsWith(t, "window") then "Window" else if Text.StartsWith(t, "room") or Text.StartsWith(t, "area") then "Room" else Text.Proper(t), type text},
+				        {"Floor", each if _ = null then null else let t = Text.Lower(Text.Trim(_)) in if Text.Contains(t, "ground") or t = "gf" or t = "g" then "Ground" else if Text.Contains(t, "first") or t = "ff" or t = "1" then "First" else Text.Proper(t), type text},
+				        {"Item", each if _ = null then null else Text.Upper(Text.Trim(_)), type text},
+				        {"Unit", each if _ = null then null else Text.Trim(_), type text}}),
+				    Typed = Table.TransformColumnTypes(Clean, {{"Quantity", type number}, {"Note", type text}}, "en-US"),
+				    Rows = Table.SelectRows(Typed, each [Category] <> null and [Item] <> null and [Item] <> "")
+				in
+				    Rows
+

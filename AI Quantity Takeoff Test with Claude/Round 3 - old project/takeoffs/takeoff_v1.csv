@@ -1,0 +1,46 @@
+Category,Floor,Item,Unit,Quantity,Note
+Door,Ground,D1,No.,8,"Unnumbered doors: G.02, G.03, G.04, G.05, G.06, G.11, G.12, G.14"
+Door,Ground,D2,No.,2,"G01 main entrance, G06 corridor rear exit; double sets counted as one each"
+Door,Ground,D3,No.,2,"G02, G03"
+Door,Ground,D4,No.,1,G04
+Door,Ground,D6,No.,1,G05 stair
+Door,First,D1,No.,9,"Unnumbered doors: F.01 x2, F.02 x2 (incl. 2nd door added by client red-line 25.11.26), F.03, F.04, F.09, F.10, F.13"
+Door,First,D3,No.,2,"F01, F02 in WC core (not drawn on A-102; per door schedule A-601). A-102 note calls the core doors F06 to F08 - numbering conflict, types unaffected"
+Door,First,D4,No.,1,F03 in WC core (per door schedule A-601)
+Door,First,D5,No.,1,F05 plant room; double set counted as one
+Door,First,D6,No.,1,F04 stair
+Window,Ground,W1,No.,6,"North 3 (G.14 x2, G.12); South 3 (G.01, G.03, G.04). G.05 south window omitted by client red-line 25.11.26"
+Window,Ground,W2,No.,6,"North 2 (G.13, G.11); East 2 (G.14, G.06); West 2 (G.01, G.02). G.11 window changed from W4 to W2 by client red-line 25.11.26"
+Window,Ground,W3,No.,3,"North: G.08, G.09, G.10 (W3 TYP.)"
+Window,Ground,W4,No.,0,Only W4 on this floor (G.11) changed to W2 by client red-line 25.11.26
+Window,First,W1,No.,6,"South 5 (F.01 x2, F.13, F.02, F.03); North 1 (F.10)"
+Window,First,W2,No.,3,"North 1 (F.11); East 1 (F.04); West 1 (F.01). W2 to F.09 omitted at A-102 rev C (shown dashed); still drawn on A-201 rev B, not counted"
+Window,First,W3,No.,3,"North: WC core F.06, F.07, F.08, as ground floor (not drawn on A-102)"
+Window,First,W4,No.,1,North: F.12 plant room
+Room,Ground,G.01,m2,30.13,Waiting: 7.95 x 4.80 less reception office enclosure 3.15 x 2.55
+Room,Ground,G.02,m2,7.20,Reception Office: 3.00 x 2.40
+Room,Ground,G.03,m2,17.28,Consult 1: 3.60 x 4.80
+Room,Ground,G.04,m2,17.28,Consult 2: 3.60 x 4.80
+Room,Ground,G.05,m2,17.28,Consult 3: 3.60 x 4.80
+Room,Ground,G.06,m2,15.52,Treatment: 4.05 x 4.80 less 2.80 x 2.80 corner chamfer (3.92)
+Room,Ground,G.07,m2,46.80,Corridor: 23.40 x 2.00
+Room,Ground,G.08,m2,11.61,WC Male: 2.70 x 4.30
+Room,Ground,G.09,m2,11.61,WC Female: 2.70 x 4.30
+Room,Ground,G.10,m2,10.32,Accessible WC: 2.40 x 4.30
+Room,Ground,G.11,m2,12.90,Store: 3.00 x 4.30
+Room,Ground,G.12,m2,15.98,Staff Room: 4.20 x 4.30 less riser and enclosure 1.30 x 1.60 (rev B)
+Room,Ground,G.13,m2,12.90,"Stair: full enclosure 3.00 x 4.30; 3.00 width not dimensioned, scaled from plan"
+Room,Ground,G.14,m2,19.35,"Pharmacy: 4.50 x 4.30; 4.50 width not dimensioned, scaled from plan"
+Room,First,F.01,m2,41.76,"Open Office: 8.70 x 4.80 (after F.13 partition, rev C)"
+Room,First,F.02,m2,23.04,"Meeting Room: 4.80 x 4.80; 4.80 width not dimensioned, derived from the 23.40 internal length and checked by scaling"
+Room,First,F.03,m2,15.12,Manager: 3.15 x 4.80
+Room,First,F.04,m2,11.92,Office 2: 3.30 x 4.80 less 2.80 x 2.80 corner chamfer (3.92)
+Room,First,F.05,m2,46.80,Corridor: 23.40 x 2.00
+Room,First,F.06,m2,11.61,"WC Male: 2.70 x 4.30; WC core not drawn on A-102, as G.08"
+Room,First,F.07,m2,11.61,"WC Female: 2.70 x 4.30; WC core not drawn on A-102, as G.09"
+Room,First,F.08,m2,10.32,"Accessible WC: 2.40 x 4.30; WC core not drawn on A-102, as G.10"
+Room,First,F.09,m2,12.90,Records: 3.00 x 4.30
+Room,First,F.10,m2,15.98,Kitchenette: 4.20 x 4.30 less riser and enclosure 1.30 x 1.60 (rev B)
+Room,First,F.11,m2,12.90,"Stair: full enclosure 3.00 x 4.30; 3.00 width not dimensioned, scaled from plan"
+Room,First,F.12,m2,19.35,"Plant Room: 4.50 x 4.30; 4.50 width not dimensioned, scaled from plan"
+Room,First,F.13,m2,13.68,Quiet Room: 2.85 x 4.80 (added rev C)

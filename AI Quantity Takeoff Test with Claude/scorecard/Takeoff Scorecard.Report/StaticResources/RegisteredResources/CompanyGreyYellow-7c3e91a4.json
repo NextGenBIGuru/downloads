@@ -1,0 +1,161 @@
+{
+  "name": "CompanyGreyYellow-7c3e91a4.json",
+  "dataColors": [
+    "#3C3C3B",
+    "#FFC20E",
+    "#8A8A88",
+    "#B38600",
+    "#5E5E5C",
+    "#FFE08A",
+    "#C4C4C2",
+    "#7A5C00"
+  ],
+  "good": "#107C10",
+  "neutral": "#F2A900",
+  "bad": "#D13438",
+  "maximum": "#3C3C3B",
+  "center": "#FFC20E",
+  "minimum": "#FFF4D1",
+  "null": "#C4C4C2",
+  "foreground": "#3C3C3B",
+  "foregroundNeutralSecondary": "#5E5E5C",
+  "foregroundNeutralTertiary": "#8A8A88",
+  "background": "#FFFFFF",
+  "backgroundLight": "#E6E6E4",
+  "backgroundNeutral": "#C4C4C2",
+  "tableAccent": "#FFC20E",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#3C3C3B"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#3C3C3B"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#3C3C3B"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#3C3C3B"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E6E6E4"
+              }
+            },
+            "radius": 6,
+            "width": 1
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontFamily": "'Segoe UI Semibold'",
+            "fontSize": 12,
+            "fontColor": {
+              "solid": {
+                "color": "#3C3C3B"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F2F2F0"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F2F2F0"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspacePane": [
+          {
+            "backgroundColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "foregroundColor": {
+              "solid": {
+                "color": "#3C3C3B"
+              }
+            },
+            "borderColor": {
+              "solid": {
+                "color": "#E6E6E4"
+              }
+            },
+            "checkboxAndApplyColor": {
+              "solid": {
+                "color": "#FFC20E"
+              }
+            },
+            "inputBoxColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "filterCard": [
+          {
+            "$id": "Applied",
+            "backgroundColor": {
+              "solid": {
+                "color": "#FFF4D1"
+              }
+            }
+          },
+          {
+            "$id": "Available",
+            "backgroundColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

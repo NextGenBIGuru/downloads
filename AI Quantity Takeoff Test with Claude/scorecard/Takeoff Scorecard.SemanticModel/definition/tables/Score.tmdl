@@ -1,0 +1,113 @@
+/// Every run paired with every answer-key item: the takeoff's quantity, the truth, and right or wrong.
+table Score
+	lineageTag: 71ca8479-f42e-440a-8046-877dbcec8d9e
+
+	column Run
+		dataType: string
+		isNameInferred
+		lineageTag: ee59f446-c158-438d-a6b8-067a6d8e0991
+		summarizeBy: none
+		sourceColumn: [Run]
+
+	column Category
+		dataType: string
+		isNameInferred
+		lineageTag: a8d10dff-51a6-4a3c-9b71-2d2eb6c18c64
+		summarizeBy: none
+		sourceColumn: [Category]
+
+	column Floor
+		dataType: string
+		isNameInferred
+		lineageTag: 93d3eeff-b748-44b3-a438-7315db44055d
+		summarizeBy: none
+		sourceColumn: [Floor]
+
+	column Item
+		dataType: string
+		isNameInferred
+		lineageTag: 639c9dcb-c578-42a1-9044-43de4fd4b01b
+		summarizeBy: none
+		sourceColumn: [Item]
+
+	column Unit
+		dataType: string
+		isNameInferred
+		lineageTag: 6299ec79-a275-4a18-8cd5-e7d9e9b0f00e
+		summarizeBy: none
+		sourceColumn: [Unit]
+
+	column TrueQuantity
+		dataType: double
+		isNameInferred
+		formatString: #,0.##
+		lineageTag: 0bf03f9c-e311-44ea-8b64-a4f2fb22004b
+		summarizeBy: none
+		sourceColumn: [TrueQuantity]
+
+	column Tolerance
+		dataType: double
+		isNameInferred
+		formatString: 0%
+		isHidden
+		lineageTag: 8d97d0db-289d-4d54-a784-57fbd799fc33
+		summarizeBy: none
+		sourceColumn: [Tolerance]
+
+	column AIQuantity
+		dataType: double
+		isNameInferred
+		formatString: #,0.##
+		lineageTag: e39c24eb-2a5b-49ce-afab-c9317a9936d5
+		summarizeBy: none
+		sourceColumn: [AIQuantity]
+
+	column Difference = IF ( ISBLANK ( Score[AIQuantity] ), BLANK (), Score[AIQuantity] - Score[TrueQuantity] )
+		dataType: double
+		formatString: +#,0.##;-#,0.##;0
+		lineageTag: 7f31e19e-ab04-4583-82bc-a8186c63ac59
+		summarizeBy: none
+
+	column Correct = VAR a = Score[AIQuantity] VAR t = Score[TrueQuantity] RETURN IF ( ISBLANK ( a ), 0, IF ( Score[Category] = "Room", IF ( ABS ( a - t ) <= Score[Tolerance] * t + 0.0001, 1, 0 ), IF ( a = t, 1, 0 ) ) )
+		dataType: int64
+		formatString: 0
+		lineageTag: 93e4538c-3382-4110-a42c-42e89d0492e3
+		summarizeBy: none
+
+	column Status = IF ( ISBLANK ( Score[AIQuantity] ), "Missing", IF ( Score[Correct] = 1, "Correct", "Wrong" ) )
+		dataType: string
+		lineageTag: 79250dab-d64d-4bf2-aa01-a8c79f91a87c
+		summarizeBy: none
+
+	partition Score = calculated
+		mode: import
+		source =
+				VAR Pairs = GENERATE ( DISTINCT ( Takeoff[Run] ), AnswerKey )
+				RETURN
+				    SELECTCOLUMNS (
+				        Pairs,
+				        "Run", Takeoff[Run],
+				        "Category", AnswerKey[Category],
+				        "Floor", AnswerKey[Floor],
+				        "Item", AnswerKey[Item],
+				        "Unit", AnswerKey[Unit],
+				        "TrueQuantity", AnswerKey[TrueQuantity],
+				        "Tolerance", AnswerKey[Tolerance],
+				        "AIQuantity",
+				            VAR r = Takeoff[Run]
+				            VAR c = AnswerKey[Category]
+				            VAR f = AnswerKey[Floor]
+				            VAR i = AnswerKey[Item]
+				            VAR Matches =
+				                FILTER (
+				                    ALL ( Takeoff ),
+				                    Takeoff[Run] = r && Takeoff[Category] = c && Takeoff[Floor] = f && Takeoff[Item] = i
+				                )
+				            RETURN
+				                IF (
+				                    ISEMPTY ( Matches ),
+				                    IF ( c = "Room", BLANK (), 0 ),
+				                    SUMX ( Matches, Takeoff[Quantity] )
+				                )
+				    )
+
