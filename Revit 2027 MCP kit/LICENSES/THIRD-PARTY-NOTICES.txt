@@ -1,0 +1,47 @@
+Revit MCP for Revit 2027 kit (NextGen BI Guru) - third-party notices
+
+The ready-built add-in (files\addin) includes these libraries, unchanged, as the build downloaded them from nuget.org.
+Each is under the MIT licence; the licence text is at the end of this file.
+
+1. RevitMCPSDK 2027.0.0.5
+   Author: Duong Tran Quang (DTDucas), as listed on nuget.org
+   https://github.com/DTDucas/RevitMCPSDK
+   Files: revit_mcp_plugin\RevitMCPSDK.dll and Commands\RevitMCPCommandSet\2027\RevitMCPSDK.dll
+
+2. Newtonsoft.Json 13.0.3
+   Copyright (c) 2007 James Newton-King
+   https://github.com/JamesNK/Newtonsoft.Json
+   Files: revit_mcp_plugin\Newtonsoft.Json.dll and Commands\RevitMCPCommandSet\2027\Newtonsoft.Json.dll
+
+3. Microsoft.CodeAnalysis and Microsoft.CodeAnalysis.CSharp 4.8.0 (Roslyn, the C# compiler that send_code_to_revit uses)
+   Copyright (c) .NET Foundation and Contributors
+   https://github.com/dotnet/roslyn
+   Files: Commands\RevitMCPCommandSet\2027\Microsoft.CodeAnalysis.dll and Microsoft.CodeAnalysis.CSharp.dll
+
+Installed by the installer from npm, not in this zip: the server's packages, @modelcontextprotocol/sdk, better-sqlite3,
+ws and zod and the packages they need, each under its own licence (these four: MIT). The exact versions are in
+files\server\package-lock.json; each package's licence file is installed with it, under
+%LOCALAPPDATA%\RevitMCP2027\server\node_modules.
+
+Not included: Autodesk Revit and its API libraries. The Nice3point.Revit.Api packages are used only to build the add-in.
+
+---------------------------------------------------------------------------------------------------------------------
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
